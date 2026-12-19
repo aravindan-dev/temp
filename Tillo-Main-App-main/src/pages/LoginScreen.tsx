@@ -20,8 +20,10 @@ import {
   Moon,
   ChevronDown,
   Info,
+  BadgeCheck,
   KeyRound,
   CheckCircle2,
+  Check,
   X,
 } from 'lucide-react';
 import { useAuth, type GeneralAccountType } from '../contexts/AuthContext';
@@ -69,6 +71,15 @@ const SignInProgress = ({ label }: { label: string }) => (
   </span>
 );
 
+const GoogleGlyph: React.FC = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ flexShrink: 0 }}>
+    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+    <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6.01-2.2-7-5.16H1.01v3.14C3.05 21.2 7.2 24 12 24Z" />
+    <path fill="#FBBC05" d="M5 14.01c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.15H1.01C.37 7.42 0 8.85 0 11.65s.37 4.23 1.01 5.5l3.99-3.14Z" />
+    <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.2 0 3.05 2.8 1.01 6.85l3.99 3.14c.99-2.96 3.75-5.24 7-5.24Z" />
+  </svg>
+);
+
 const RitOneWordmark: React.FC = () => (
   <div className="rit-one-lockup">
     <div className="rit-one-wordmark" aria-label="RIT ONE">
@@ -99,7 +110,8 @@ const LoginScreen: React.FC = () => {
   } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
-  const googleButtonRef = useRef<HTMLDivElement>(null);
+  const signInGoogleRef = useRef<HTMLDivElement>(null);
+  const registerGoogleRef = useRef<HTMLDivElement>(null);
   const [gisLoaded, setGisLoaded] = useState(() => typeof window.google?.accounts?.id !== 'undefined');
 
   const [authView, setAuthView] = useState<AuthView>('signin');
@@ -117,6 +129,8 @@ const LoginScreen: React.FC = () => {
 
   // Register form states (matching PSG iTech generalized pattern)
   const [regAccountType, setRegAccountType] = useState<GeneralAccountType>('student');
+  const [accountTypeOpen, setAccountTypeOpen] = useState(false);
+  const accountTypeRef = useRef<HTMLDivElement>(null);
   const [regName, setRegName] = useState('');
   const [regCollegeId, setRegCollegeId] = useState('');
   const [regEmail, setRegEmail] = useState('');
@@ -242,7 +256,8 @@ const LoginScreen: React.FC = () => {
 
   useEffect(() => {
     if (!gisLoaded || !showGoogleHost) return;
-    if (!googleButtonRef.current || typeof window.google?.accounts?.id === 'undefined') return;
+    const activeRef = authView === 'register' ? registerGoogleRef : signInGoogleRef;
+    if (!activeRef.current || typeof window.google?.accounts?.id === 'undefined') return;
 
     window.google.accounts.id.initialize({
       client_id:
@@ -252,17 +267,18 @@ const LoginScreen: React.FC = () => {
     });
 
     const renderGoogleBtn = () => {
-      if (!googleButtonRef.current || typeof window.google?.accounts?.id === 'undefined') return;
-      const hostEl = googleButtonRef.current.parentElement || googleButtonRef.current;
+      if (!activeRef.current || typeof window.google?.accounts?.id === 'undefined') return;
+      const hostEl = activeRef.current.parentElement || activeRef.current;
       const parentWidth = Math.floor(hostEl.getBoundingClientRect().width || window.innerWidth - 48);
       if (parentWidth <= 0) return;
       const buttonWidth = Math.min(400, Math.max(200, parentWidth));
-      googleButtonRef.current.innerHTML = '';
-      window.google.accounts.id.renderButton(googleButtonRef.current, {
+      activeRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(activeRef.current, {
         type: 'standard',
         theme: theme === 'dark' ? 'filled_black' : 'outline',
         size: 'large',
         shape: 'rectangular',
+        logo_alignment: 'center',
         text: authView === 'register' ? 'signup_with' : 'signin_with',
         width: buttonWidth,
       });
@@ -277,9 +293,9 @@ const LoginScreen: React.FC = () => {
       resizeTimer = window.setTimeout(renderGoogleBtn, 120);
     };
 
-    if (typeof ResizeObserver !== 'undefined' && googleButtonRef.current?.parentElement) {
+    if (typeof ResizeObserver !== 'undefined' && activeRef.current?.parentElement) {
       resizeObserver = new ResizeObserver(scheduleRender);
-      resizeObserver.observe(googleButtonRef.current.parentElement);
+      resizeObserver.observe(activeRef.current.parentElement);
     }
     window.addEventListener('resize', scheduleRender);
     return () => {
@@ -490,25 +506,31 @@ const LoginScreen: React.FC = () => {
 
   const needsCollegeId = pendingAccountType !== 'other';
 
-  const headerTitle = showMobilePrompt
-    ? 'One last step'
-    : showGuestPrompt
-    ? 'Guest sign-in'
-    : authView === 'register'
-    ? 'Create Your Account'
-    : authView === 'forgot'
-    ? 'Forgot Password'
-    : 'Welcome Back';
+  const accountTypeOptions: { value: GeneralAccountType; label: string }[] = [
+    { value: 'student', label: 'Student' },
+    { value: 'faculty', label: 'Faculty / Staff' },
+    { value: 'external', label: 'General / Visitor' },
+  ];
+  const activeAccountTypeLabel =
+    accountTypeOptions.find((o) => o.value === regAccountType)?.label ?? 'Student';
 
-  const headerSubtitle = showMobilePrompt
-    ? 'Add a mobile number to finish setting up your account.'
-    : showGuestPrompt
-    ? 'Use your mobile number to track your campus orders.'
-    : authView === 'register'
-    ? 'Join the RIT ONE campus & community platform'
-    : authView === 'forgot'
-    ? 'Enter your registered Roll Number, Email, or Phone to reset your password.'
-    : 'Sign in to access RIT ONE services & canteen ordering.';
+  useEffect(() => {
+    if (!accountTypeOpen) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (accountTypeRef.current && !accountTypeRef.current.contains(event.target as Node)) {
+        setAccountTypeOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountTypeOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [accountTypeOpen]);
 
   const handleThemeToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -556,45 +578,44 @@ const LoginScreen: React.FC = () => {
       });
   };
 
+  const isRegisterActive = authView === 'register' && !showMobilePrompt && !showGuestPrompt;
+  const showSignInHeader = showMobilePrompt || showGuestPrompt || authView === 'forgot';
+  const signInHeaderTitle = showMobilePrompt
+    ? 'Complete Profile'
+    : showGuestPrompt
+    ? 'Guest Access'
+    : authView === 'forgot'
+    ? forgotStep === 'identify'
+      ? 'Forgot Password'
+      : 'Reset Password'
+    : '';
+  const signInHeaderSubtitle = showMobilePrompt
+    ? 'Enter your details to finish setting up your RIT ONE account.'
+    : showGuestPrompt
+    ? 'Continue as a campus visitor with your mobile number.'
+    : authView === 'forgot'
+    ? forgotStep === 'identify'
+      ? 'Enter your roll number or email to receive a reset code.'
+      : 'Enter the 6-digit verification code and choose a new password.'
+    : '';
+
   return (
     <div className="container login-page">
       <div className="mesh-gradient-bg" aria-hidden="true" />
 
-      <div className="login-desktop-shell">
-        {/* Left Visual Panel (Desktop >= 768px) */}
-        <section className="login-visual-panel" aria-label="Campus Dining Highlight">
-          <img
-            src={breakfast}
-            alt="Fresh South Indian breakfast served at the campus canteen"
-            className="login-visual-img"
-            fetchPriority="high"
-          />
-          <div className="login-visual-scrim" aria-hidden="true" />
-          <div className="login-visual-overlay">
-            <blockquote className="login-visual-quote">
-              {authView === 'register' ? (
-                <>
-                  &ldquo;People who love to eat
-                  <br />
-                  are always the best people.&rdquo;
-                </>
-              ) : (
-                <>
-                  &ldquo;Good food is the foundation
-                  <br />
-                  of genuine happiness.&rdquo;
-                </>
-              )}
-            </blockquote>
-            <div className="login-visual-meta">
-              <span className="login-visual-caption">RIT ONE · CAMPUS DINING</span>
-              <span className="login-visual-credit">Rajalakshmi Institute of Technology</span>
-            </div>
-          </div>
-        </section>
+      <div className="login-page-stage">
+        <div className="login-border-shell">
+          <div className={`login-desktop-shell ${isRegisterActive ? 'is-register' : ''}`}>
+            {/* Dual Diagonal Curtain (Clean RIT ONE Blue gradient) */}
+            <div className="curved-shape" aria-hidden="true" />
+            <div className="curved-shape2" aria-hidden="true" />
 
-        {/* Right Auth Panel */}
-        <div className="login-auth-panel">
+            {/* Sign-In / Forgot / Guest / Mobile Auth Panel (LEFT side on desktop, matching Login-Page-3) */}
+            <div
+              className="login-auth-panel login-auth-panel--signin"
+              inert={isRegisterActive}
+              aria-hidden={isRegisterActive}
+            >
           {/* Subtle decorative culinary watermarks */}
           <div className="auth-decorations" aria-hidden="true">
             <Coffee className="auth-deco-icon auth-deco-top" size={112} strokeWidth={1.1} />
@@ -615,21 +636,20 @@ const LoginScreen: React.FC = () => {
             </div>
 
             <div className="login-card">
-              <div className="login-header-logo">
+              <div className="login-header-logo curtain-anim" style={{ ['--D' as string]: 0, ['--S' as string]: 17 }}>
                 <img src={ritOneEmblem} alt="RIT ONE Emblem" className="tillo-logo" />
                 <RitOneWordmark />
-                <h1 className="login-institution-title">Rajalakshmi Institute of Technology</h1>
               </div>
 
               <div
-                className="login-header"
-                key={showMobilePrompt ? 'mobile-prompt' : showGuestPrompt ? 'guest' : authView}
+                className="login-header curtain-anim"
+                style={{ ['--D' as string]: 1, ['--S' as string]: 18 }}
+                key={showMobilePrompt ? 'mobile-prompt' : showGuestPrompt ? 'guest' : authView === 'forgot' ? 'forgot' : 'signin'}
                 aria-live="polite"
               >
-                <h2 className="login-title">{headerTitle}</h2>
-                <p className="login-subtitle">{headerSubtitle}</p>
-
-                {!showMobilePrompt && !showGuestPrompt && authView === 'signin' && (
+                <h2 className="login-title">{showSignInHeader ? signInHeaderTitle : 'Welcome Back'}</h2>
+                {signInHeaderSubtitle && <p className="login-subtitle">{signInHeaderSubtitle}</p>}
+                {!showSignInHeader && (
                   <p className="auth-switch-row">
                     Don&apos;t have an account?{' '}
                     <button
@@ -637,33 +657,20 @@ const LoginScreen: React.FC = () => {
                       className="auth-switch-link"
                       onClick={() => switchAuthView('register')}
                     >
-                      Register here
-                    </button>
-                  </p>
-                )}
-
-                {!showMobilePrompt && !showGuestPrompt && authView === 'register' && (
-                  <p className="auth-switch-row">
-                    Already have an account?{' '}
-                    <button
-                      type="button"
-                      className="auth-switch-link"
-                      onClick={() => switchAuthView('signin')}
-                    >
-                      Sign in here
+                      Register Here
                     </button>
                   </p>
                 )}
               </div>
 
-              {statusMessage && (
+              {!isRegisterActive && statusMessage && (
                 <div role="status" className="status-message">
                   <CheckCircle2 size={16} aria-hidden="true" />
                   <span>{statusMessage}</span>
                 </div>
               )}
 
-              {error && (
+              {!isRegisterActive && error && (
                 <div role="alert" className="error-message">
                   {error}
                 </div>
@@ -807,14 +814,14 @@ const LoginScreen: React.FC = () => {
                   {forgotStep === 'identify' ? (
                     <>
                       <div className="form-group">
-                        <label htmlFor="forgot-identifier">Roll Number, Email or Phone</label>
+                        <label htmlFor="forgot-identifier">Roll Number or Email</label>
                         <div className="input-wrapper">
                           <IdCard size={18} className="input-icon" aria-hidden="true" />
                           <input
                             id="forgot-identifier"
                             type="text"
                             autoComplete="username"
-                            placeholder="e.g. 240308, you@example.com, or 9876543210"
+                            placeholder="e.g. 21172 or name@ritchennai.edu.in"
                             value={forgotIdentifier}
                             onChange={(e) => {
                               setForgotIdentifier(e.target.value);
@@ -958,43 +965,246 @@ const LoginScreen: React.FC = () => {
                     <span>Back to Sign In</span>
                   </button>
                 </form>
-              ) : authView === 'register' ? (
+              ) : (
                 <div className="login-options-wrapper">
-                  {/* Quick Google Sign-Up */}
-                  <div className="google-signin-wrapper">
-                    {pending === 'google' && (
-                      <button className="google-login-btn" aria-busy="true" disabled>
-                        <SignInProgress label="Signing up" />
-                      </button>
-                    )}
-                    <div ref={googleButtonRef} className="gis-button-host" hidden={pending === 'google'} />
+                  <div className="login-divider curtain-anim" style={{ ['--D' as string]: 2, ['--S' as string]: 19 }}>
+                    <span>OR</span>
                   </div>
 
-                  <div className="login-divider">
-                    <span>OR CREATE MANUALLY</span>
-                  </div>
-
-                  <form onSubmit={handleRegisterSubmit} className="login-form">
-                    <div className="form-group">
-                      <label htmlFor="reg-account-type">Account Type *</label>
+                  <form onSubmit={handleCredentialsSignIn} className="login-form">
+                    <div className="form-group curtain-anim" style={{ ['--D' as string]: 3, ['--S' as string]: 20 }}>
+                      <label htmlFor="login-identifier">Roll Number or Email</label>
                       <div className="input-wrapper">
                         <IdCard size={18} className="input-icon" aria-hidden="true" />
-                        <select
-                          id="reg-account-type"
-                          value={regAccountType}
+                        <input
+                          id="login-identifier"
+                          type="text"
+                          autoComplete="username"
+                          placeholder="e.g. 21172 or name@ritchennai.edu.in"
+                          value={loginIdentifier}
                           onChange={(e) => {
-                            const nextType = e.target.value as GeneralAccountType;
-                            setRegAccountType(nextType);
-                            if (nextType === 'external') setRegCollegeId('');
+                            setLoginIdentifier(e.target.value);
                             setError(null);
                           }}
                           disabled={isLoading}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group curtain-anim" style={{ ['--D' as string]: 4, ['--S' as string]: 21 }}>
+                      <label htmlFor="login-password">Password</label>
+                      <div className="input-wrapper">
+                        <Lock size={18} className="input-icon" aria-hidden="true" />
+                        <input
+                          id="login-password"
+                          type={showLoginPassword ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          placeholder="••••••••"
+                          value={loginPassword}
+                          onChange={(e) => {
+                            setLoginPassword(e.target.value);
+                            setError(null);
+                          }}
+                          disabled={isLoading}
+                          required
+                          className="has-trailing-toggle"
+                        />
+                        <button
+                          type="button"
+                          className="password-toggle-btn"
+                          onClick={() => setShowLoginPassword((prev) => !prev)}
+                          aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
                         >
-                          <option value="student">Student</option>
-                          <option value="faculty">Faculty / Staff</option>
-                          <option value="external">General / Visitor</option>
-                        </select>
-                        <ChevronDown size={17} className="select-chevron" aria-hidden="true" />
+                          {showLoginPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="login-meta-row curtain-anim" style={{ ['--D' as string]: 4, ['--S' as string]: 21 }}>
+                      <div className="keep-signed-row">
+                        <input
+                          id="remember-me"
+                          type="checkbox"
+                          checked={keepSignedIn}
+                          onChange={(e) => setKeepSignedIn(e.target.checked)}
+                          disabled={isLoading}
+                        />
+                        <label htmlFor="remember-me">Keep me signed in</label>
+                      </div>
+                      <button
+                        type="button"
+                        className="forgot-pill-btn"
+                        onClick={() => switchAuthView('forgot')}
+                        disabled={isLoading}
+                      >
+                        Forgot Password
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="login-button w-full curtain-anim"
+                      style={{ ['--D' as string]: 5, ['--S' as string]: 22 }}
+                      aria-busy={pending === 'signin'}
+                      disabled={isLoading}
+                    >
+                      {pending === 'signin' ? (
+                        <SignInProgress label="Signing in" />
+                      ) : (
+                        <>
+                          <LogIn size={18} aria-hidden="true" />
+                          <span>Sign In</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  <div className="login-divider login-divider-secondary curtain-anim" style={{ ['--D' as string]: 5, ['--S' as string]: 22 }}>
+                    <span>OR SIGN IN WITH</span>
+                  </div>
+
+                  <div className="google-signin-wrapper google-custom-shell curtain-anim" style={{ ['--D' as string]: 6, ['--S' as string]: 23 }}>
+                    <button type="button" className="google-login-btn google-custom-btn" disabled={isLoading}>
+                      {pending === 'google' ? (
+                        <SignInProgress label="Signing in" />
+                      ) : (
+                        <>
+                          <GoogleGlyph />
+                          <span>Continue with Google</span>
+                        </>
+                      )}
+                    </button>
+                    <div ref={signInGoogleRef} className="gis-button-host gis-overlay-host" hidden={pending === 'google'} />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="login-merchant-card">
+              <div className="merchant-info">
+                <span className="merchant-label">Merchant Partner</span>
+              </div>
+              <img src={ritLogo} alt="Rajalakshmi Institute of Technology" className="merchant-rit-logo" />
+            </div>
+          </div>
+        </div>
+
+        {/* Register Auth Panel (LEFT side on desktop, stays mounted for smooth curtain motion) */}
+        <div
+          className="login-auth-panel login-auth-panel--register"
+          inert={!isRegisterActive}
+          aria-hidden={!isRegisterActive}
+        >
+          <div className="auth-decorations" aria-hidden="true">
+            <Coffee className="auth-deco-icon auth-deco-top auth-deco-left" size={112} strokeWidth={1.1} />
+            <UtensilsCrossed className="auth-deco-icon auth-deco-bottom auth-deco-left-bottom" size={126} strokeWidth={1.1} />
+          </div>
+
+          <div className="login-content" data-entry="details">
+            {/* Mobile-only top food photo banner */}
+            <div className="login-hero">
+              <img className="login-breakfast" src={breakfast} alt="" fetchPriority="high" />
+              <div className="login-brand">
+                <img src={ritOneEmblem} alt="" width="40" height="24" />
+                <span>RIT ONE</span>
+              </div>
+            </div>
+
+            <div className="login-card">
+              <div className="login-header-logo curtain-anim" style={{ ['--D' as string]: 17, ['--S' as string]: 0 }}>
+                <img src={ritOneEmblem} alt="RIT ONE Emblem" className="tillo-logo" />
+                <RitOneWordmark />
+              </div>
+
+              <div
+                className="login-header curtain-anim"
+                style={{ ['--D' as string]: 18, ['--S' as string]: 1 }}
+                aria-live="polite"
+              >
+                <h2 className="login-title">Create Account</h2>
+                <p className="login-subtitle">Join the Rajalakshmi Institute of Technology community</p>
+              </div>
+
+              {isRegisterActive && statusMessage && (
+                <div role="status" className="status-message">
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <span>{statusMessage}</span>
+                </div>
+              )}
+
+              {isRegisterActive && error && (
+                <div role="alert" className="error-message">
+                  {error}
+                </div>
+              )}
+
+              <div className="login-options-wrapper">
+                {/* Quick Google Sign-Up */}
+                <div className="google-signin-wrapper google-custom-shell curtain-anim" style={{ ['--D' as string]: 19, ['--S' as string]: 2 }}>
+                  <button type="button" className="google-login-btn google-custom-btn" disabled={isLoading}>
+                    {pending === 'google' ? (
+                      <SignInProgress label="Signing up" />
+                    ) : (
+                      <>
+                        <GoogleGlyph />
+                        <span>Sign up with Google</span>
+                      </>
+                    )}
+                  </button>
+                  <div ref={registerGoogleRef} className="gis-button-host gis-overlay-host" hidden={pending === 'google'} />
+                </div>
+
+                <div className="login-divider curtain-anim" style={{ ['--D' as string]: 19, ['--S' as string]: 2 }}>
+                  <span>OR CREATE MANUALLY</span>
+                </div>
+
+                <form onSubmit={handleRegisterSubmit} className="login-form">
+                  <div className="reg-form-row reg-top-row curtain-anim" style={{ ['--D' as string]: 20, ['--S' as string]: 3 }}>
+                    <div className="form-group" ref={accountTypeRef}>
+                      <label htmlFor="reg-account-type">Account Type *</label>
+                      <div className="custom-select-shell">
+                        <IdCard size={18} className="input-icon" aria-hidden="true" />
+                        <button
+                          id="reg-account-type"
+                          type="button"
+                          className={`custom-select-trigger ${accountTypeOpen ? 'is-open' : ''}`}
+                          aria-haspopup="listbox"
+                          aria-expanded={accountTypeOpen}
+                          disabled={isLoading}
+                          onClick={() => setAccountTypeOpen((prev) => !prev)}
+                        >
+                          <span>{activeAccountTypeLabel}</span>
+                          <ChevronDown
+                            size={16}
+                            className={`custom-select-chevron ${accountTypeOpen ? 'is-open' : ''}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        {accountTypeOpen && (
+                          <ul className="custom-select-menu" role="listbox" aria-label="Account Type">
+                            {accountTypeOptions.map((opt) => {
+                              const isSelected = opt.value === regAccountType;
+                              return (
+                                <li key={opt.value} role="option" aria-selected={isSelected}>
+                                  <button
+                                    type="button"
+                                    className={`custom-select-option ${isSelected ? 'is-selected' : ''}`}
+                                    onClick={() => {
+                                      setRegAccountType(opt.value);
+                                      if (opt.value === 'external') setRegCollegeId('');
+                                      setError(null);
+                                      setAccountTypeOpen(false);
+                                    }}
+                                  >
+                                    <span>{opt.label}</span>
+                                    {isSelected && <Check size={15} aria-hidden="true" />}
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
                       </div>
                     </div>
 
@@ -1006,7 +1216,7 @@ const LoginScreen: React.FC = () => {
                           id="reg-name"
                           type="text"
                           autoComplete="name"
-                          placeholder="e.g. Aarav Kumar"
+                          placeholder="Aarav Kumar"
                           value={regName}
                           onChange={(e) => {
                             setRegName(e.target.value);
@@ -1017,80 +1227,88 @@ const LoginScreen: React.FC = () => {
                         />
                       </div>
                     </div>
+                  </div>
 
-                    {regAccountType !== 'external' && (
-                      <div className="form-group">
-                        <label htmlFor="reg-college-id">
-                          {regAccountType === 'faculty' ? 'Faculty / Staff ID *' : 'Roll Number *'}
-                        </label>
-                        <div className="input-wrapper">
-                          <IdCard size={18} className="input-icon" aria-hidden="true" />
-                          <input
-                            id="reg-college-id"
-                            type="text"
-                            autoComplete="username"
-                            placeholder={regAccountType === 'faculty' ? 'e.g. RITF104' : 'e.g. 211724001001'}
-                            value={regCollegeId}
-                            onChange={(e) => {
-                              setRegCollegeId(e.target.value.toUpperCase());
-                              setError(null);
-                            }}
-                            disabled={isLoading}
-                            required
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="form-group">
-                      <label htmlFor="reg-email">Email Address *</label>
+                  {regAccountType !== 'external' && (
+                    <div className="form-group curtain-anim" style={{ ['--D' as string]: 21, ['--S' as string]: 4 }}>
+                      <label htmlFor="reg-college-id">
+                        {regAccountType === 'faculty' ? 'Faculty / Staff ID *' : 'Roll Number *'}
+                      </label>
                       <div className="input-wrapper">
-                        <Mail size={18} className="input-icon" aria-hidden="true" />
+                        <IdCard size={18} className="input-icon" aria-hidden="true" />
                         <input
-                          id="reg-email"
-                          type="email"
-                          autoComplete="email"
-                          placeholder="you@example.com"
-                          value={regEmail}
+                          id="reg-college-id"
+                          type="text"
+                          autoComplete="username"
+                          placeholder={regAccountType === 'faculty' ? 'RITF104' : '211724001001'}
+                          value={regCollegeId}
                           onChange={(e) => {
-                            setRegEmail(e.target.value);
+                            setRegCollegeId(e.target.value.toUpperCase());
                             setError(null);
                           }}
                           disabled={isLoading}
                           required
                         />
                       </div>
-                      {regAccountType === 'student' && (
-                        <div className="auth-tip-box">
-                          <Info size={14} aria-hidden="true" />
+                    </div>
+                  )}
+
+                  <div className="form-group curtain-anim" style={{ ['--D' as string]: 21, ['--S' as string]: 4 }}>
+                    <label htmlFor="reg-email">Email Address *</label>
+                    <div className="input-wrapper">
+                      <Mail size={18} className="input-icon" aria-hidden="true" />
+                      <input
+                        id="reg-email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@ritchennai.edu.in"
+                        value={regEmail}
+                        onChange={(e) => {
+                          setRegEmail(e.target.value);
+                          setError(null);
+                        }}
+                        disabled={isLoading}
+                        required
+                      />
+                    </div>
+                    {regAccountType !== 'external' && (
+                      <>
+                        <p className="reg-verified-line">
+                          <BadgeCheck size={14} aria-hidden="true" />
+                          <span>Auto-verified via Google signup</span>
+                        </p>
+                        <div className="reg-email-tip">
+                          <Info size={15} aria-hidden="true" />
                           <span>
-                            Use your campus email (e.g. <strong>@ritchennai.edu.in</strong>) or any personal email address.
+                            <strong>Tip:</strong> Use your college email (<strong>@ritchennai.edu.in</strong>) to get discounted prices on all menu items!
                           </span>
                         </div>
-                      )}
-                    </div>
+                      </>
+                    )}
+                  </div>
 
-                    <div className="form-group">
-                      <label htmlFor="reg-phone">Phone Number *</label>
-                      <div className="input-wrapper">
-                        <Phone size={18} className="input-icon" aria-hidden="true" />
-                        <input
-                          id="reg-phone"
-                          type="tel"
-                          inputMode="numeric"
-                          autoComplete="tel-national"
-                          placeholder="10-digit mobile number"
-                          value={regPhone}
-                          onChange={(e) => {
-                            setRegPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 10));
-                            setError(null);
-                          }}
-                          disabled={isLoading}
-                          required
-                        />
-                      </div>
+                  <div className="form-group curtain-anim" style={{ ['--D' as string]: 22, ['--S' as string]: 5 }}>
+                    <label htmlFor="reg-phone">Phone Number *</label>
+                    <div className="input-wrapper">
+                      <Phone size={18} className="input-icon" aria-hidden="true" />
+                      <input
+                        id="reg-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        placeholder="10-digit mobile"
+                        value={regPhone}
+                        onChange={(e) => {
+                          setRegPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 10));
+                          setError(null);
+                        }}
+                        disabled={isLoading}
+                        required
+                      />
                     </div>
+                  </div>
 
+                  <div className="reg-form-row curtain-anim" style={{ ['--D' as string]: 22, ['--S' as string]: 5 }}>
                     <div className="form-group">
                       <label htmlFor="reg-password">Password *</label>
                       <div className="input-wrapper">
@@ -1099,7 +1317,7 @@ const LoginScreen: React.FC = () => {
                           id="reg-password"
                           type={showRegPassword ? 'text' : 'password'}
                           autoComplete="new-password"
-                          placeholder="At least 6 characters"
+                          placeholder="Min. 6 chars"
                           value={regPassword}
                           onChange={(e) => {
                             setRegPassword(e.target.value);
@@ -1128,7 +1346,7 @@ const LoginScreen: React.FC = () => {
                           id="reg-confirm-password"
                           type={showRegConfirm ? 'text' : 'password'}
                           autoComplete="new-password"
-                          placeholder="Re-enter your password"
+                          placeholder="Re-enter"
                           value={regConfirmPassword}
                           onChange={(e) => {
                             setRegConfirmPassword(e.target.value);
@@ -1148,173 +1366,60 @@ const LoginScreen: React.FC = () => {
                         </button>
                       </div>
                     </div>
-
-                    <div className="auth-terms-row">
-                      <input
-                        id="reg-terms"
-                        type="checkbox"
-                        checked={acceptedTerms}
-                        onChange={(e) => {
-                          setAcceptedTerms(e.target.checked);
-                          setError(null);
-                        }}
-                        disabled={isLoading}
-                      />
-                      <label htmlFor="reg-terms">
-                        I agree to the{' '}
-                        <button type="button" className="inline-policy-btn" onClick={() => setPolicyModal('terms')}>
-                          Terms &amp; Conditions
-                        </button>{' '}
-                        and{' '}
-                        <button type="button" className="inline-policy-btn" onClick={() => setPolicyModal('privacy')}>
-                          Privacy Policy
-                        </button>
-                      </label>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="login-button w-full"
-                      aria-busy={pending === 'register'}
-                      disabled={isLoading}
-                    >
-                      {pending === 'register' ? (
-                        <SignInProgress label="Creating account" />
-                      ) : (
-                        <>
-                          <UserPlus size={18} aria-hidden="true" />
-                          <span>Create Account</span>
-                        </>
-                      )}
-                    </button>
-                  </form>
-                </div>
-              ) : (
-                <div className="login-options-wrapper">
-                  <div className="login-divider">
-                    <span>OR</span>
                   </div>
 
-                  <form onSubmit={handleCredentialsSignIn} className="login-form">
-                    <div className="form-group">
-                      <label htmlFor="login-identifier">Roll Number, Email or Phone</label>
-                      <div className="input-wrapper">
-                        <IdCard size={18} className="input-icon" aria-hidden="true" />
-                        <input
-                          id="login-identifier"
-                          type="text"
-                          autoComplete="username"
-                          placeholder="e.g. 240308, email, or 9876543210"
-                          value={loginIdentifier}
-                          onChange={(e) => {
-                            setLoginIdentifier(e.target.value);
-                            setError(null);
-                          }}
-                          disabled={isLoading}
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="form-group">
-                      <div className="label-action-row">
-                        <label htmlFor="login-password">Password</label>
-                        <button
-                          type="button"
-                          className="forgot-pill-btn"
-                          onClick={() => switchAuthView('forgot')}
-                          disabled={isLoading}
-                        >
-                          <RotateCcw size={13} className="forgot-pill-icon" aria-hidden="true" />
-                          <span>Forgot Password?</span>
-                        </button>
-                      </div>
-                      <div className="input-wrapper">
-                        <Lock size={18} className="input-icon" aria-hidden="true" />
-                        <input
-                          id="login-password"
-                          type={showLoginPassword ? 'text' : 'password'}
-                          autoComplete="current-password"
-                          placeholder="••••••••"
-                          value={loginPassword}
-                          onChange={(e) => {
-                            setLoginPassword(e.target.value);
-                            setError(null);
-                          }}
-                          disabled={isLoading}
-                          required
-                          className="has-trailing-toggle"
-                        />
-                        <button
-                          type="button"
-                          className="password-toggle-btn"
-                          onClick={() => setShowLoginPassword((prev) => !prev)}
-                          aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
-                        >
-                          {showLoginPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="keep-signed-row">
-                      <input
-                        id="remember-me"
-                        type="checkbox"
-                        checked={keepSignedIn}
-                        onChange={(e) => setKeepSignedIn(e.target.checked)}
-                        disabled={isLoading}
-                      />
-                      <label htmlFor="remember-me">Keep me signed in</label>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="login-button w-full"
-                      aria-busy={pending === 'signin'}
+                  <div className="auth-terms-row curtain-anim" style={{ ['--D' as string]: 23, ['--S' as string]: 6 }}>
+                    <input
+                      id="reg-terms"
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      onChange={(e) => {
+                        setAcceptedTerms(e.target.checked);
+                        setError(null);
+                      }}
                       disabled={isLoading}
-                    >
-                      {pending === 'signin' ? (
-                        <SignInProgress label="Signing in" />
-                      ) : (
-                        <>
-                          <LogIn size={18} aria-hidden="true" />
-                          <span>Sign In</span>
-                        </>
-                      )}
-                    </button>
-                  </form>
-
-                  <div className="login-divider login-divider-secondary">
-                    <span>OR SIGN IN WITH</span>
-                  </div>
-
-                  <div className="google-signin-wrapper">
-                    {pending === 'google' && (
-                      <button className="google-login-btn" aria-busy="true" disabled>
-                        <SignInProgress label="Signing in" />
+                    />
+                    <label htmlFor="reg-terms">
+                      I have read and agree to the{' '}
+                      <button type="button" className="inline-policy-btn" onClick={() => setPolicyModal('terms')}>
+                        Terms &amp; Conditions
+                      </button>{' '}
+                      and{' '}
+                      <button type="button" className="inline-policy-btn" onClick={() => setPolicyModal('privacy')}>
+                        Privacy Policy
                       </button>
-                    )}
-                    <div ref={googleButtonRef} className="gis-button-host" hidden={pending === 'google'} />
+                    </label>
                   </div>
 
                   <button
-                    type="button"
-                    className="guest-login-btn"
-                    onClick={handleQuickGuestClick}
-                    aria-busy={pending === 'guest'}
+                    type="submit"
+                    className="login-button w-full curtain-anim"
+                    style={{ ['--D' as string]: 23, ['--S' as string]: 6 }}
+                    aria-busy={pending === 'register'}
                     disabled={isLoading}
                   >
-                    {pending === 'guest' ? (
-                      <SignInProgress label="Signing in" />
+                    {pending === 'register' ? (
+                      <SignInProgress label="Creating account" />
                     ) : (
                       <>
-                        <UserRound size={18} aria-hidden="true" className="guest-btn-icon" />
-                        <span>Continue as Guest</span>
+                        <UserPlus size={18} aria-hidden="true" />
+                        <span>Create Account</span>
                       </>
                     )}
                   </button>
-                </div>
-              )}
+
+                  <p className="auth-switch-row reg-bottom-switch curtain-anim" style={{ ['--D' as string]: 23, ['--S' as string]: 6 }}>
+                    Already have an account?{' '}
+                    <button
+                      type="button"
+                      className="auth-switch-link"
+                      onClick={() => switchAuthView('signin')}
+                    >
+                      Sign In
+                    </button>
+                  </p>
+                </form>
+              </div>
             </div>
 
             <div className="login-merchant-card">
@@ -1323,22 +1428,19 @@ const LoginScreen: React.FC = () => {
               </div>
               <img src={ritLogo} alt="Rajalakshmi Institute of Technology" className="merchant-rit-logo" />
             </div>
-
-            <div className="login-footer-info">
-              <p className="login-portal-version">RIT ONE PORTAL · V2.0</p>
-              <p>© 2026 Rajalakshmi Institute of Technology</p>
-            </div>
           </div>
+        </div>
 
-          <button
-            type="button"
-            className="login-theme-toggle"
-            onClick={handleThemeToggle}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+            <button
+              type="button"
+              className="login-theme-toggle"
+              onClick={handleThemeToggle}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
         </div>
       </div>
 

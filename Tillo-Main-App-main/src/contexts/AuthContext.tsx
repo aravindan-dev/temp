@@ -548,7 +548,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return {
       success: false,
-      message: 'No account found for those details. Click "Register here" to create an account.',
+      message: 'Account not found. Please sign up.',
     };
   };
 
