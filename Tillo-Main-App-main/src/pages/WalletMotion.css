@@ -1,0 +1,240 @@
+/* Mobile balance and recharge share the same visual language.
+   Animate the confirmed value, never interpolate financial data. */
+@media (max-width: 767px) {
+  .wallet-page main.safe-area-bottom {
+    padding-bottom: 20px !important;
+  }
+
+  .topup-page main.safe-area-bottom {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .wallet-page .coupon-input {
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 16px;
+  }
+
+  .wallet-page .coupon-input::placeholder {
+    text-transform: none;
+    font-size: 12px;
+    letter-spacing: normal;
+  }
+
+  .wallet-page .coupon-apply-btn {
+    min-width: 92px;
+    padding-inline: 8px;
+  }
+
+  .wallet-page .wallet-refresh-btn,
+  .topup-page .refresh-balance-icon-btn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .wallet-page .wallet-balance-value,
+  .topup-page .balance-amount span {
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(30px, 9vw, 40px);
+    overflow-wrap: anywhere;
+  }
+
+  .wallet-page .wallet-balance-header-left {
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-right: 6px;
+  }
+
+  .wallet-page .wallet-primary-btn {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+
+  .wallet-page .wallet-secondary-btn {
+    flex: 0 1 auto;
+    padding-inline: 14px;
+  }
+
+  .wallet-page .wallet-actions-row button {
+    min-height: 44px;
+    height: auto;
+    padding-block: 6px;
+  }
+
+  .wallet-page .wallet-tx-meta {
+    color: var(--text-mid);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
+  .wallet-page .wallet-tx-ref { max-width: 100%; }
+  .wallet-page .wallet-tx-card { padding: 12px 6px; }
+  .wallet-page .wallet-tx-amount { max-width: 45%; overflow-wrap: anywhere; }
+  .wallet-page .wallet-tx-left { gap: 8px; }
+  .wallet-page .coupon-status-msg { overflow-wrap: anywhere; }
+  [data-theme="dark"] .wallet-page .wallet-tx-amount.debit { color: #fda4af; }
+  [data-theme="dark"] .wallet-page .wallet-tx-amount.credit { color: #86efac; }
+
+  .topup-page :is(.preset-chip, .topup-back-btn, .topup-verify-action) { min-height: 44px; }
+
+  .topup-page :is(.topup-primary-action, .topup-verify-action) {
+    text-wrap: balance;
+    height: auto;
+    padding: 9px 14px;
+  }
+  .topup-page .topup-primary-action { min-height: 50px; }
+  .topup-page :is(.topup-primary-action, .topup-verify-action, .topup-security-footer) svg { flex-shrink: 0; }
+  .topup-page .topup-security-footer { color: var(--text-mid); }
+}
+
+@media (max-width: 355px) {
+  .topup-page .presets-grid { grid-template-columns: repeat(2, 1fr); }
+  .wallet-page .wallet-actions-row { flex-direction: column; }
+  .wallet-page .wallet-actions-row button { flex: none; }
+  .wallet-page .wallet-balance-display { gap: 6px; }
+  .wallet-page .wallet-tx-card {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .wallet-page .wallet-tx-left { min-width: 135px; }
+  .wallet-page .wallet-tx-amount { margin-left: auto; max-width: 100%; }
+}
+
+@media (max-width: 366px) {
+  .wallet-page .coupon-input-row { flex-direction: column; }
+  .wallet-page .coupon-input { flex: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wallet-token-image,
+  .topup-page .balance-amount img {
+    animation: ritz-token 440ms var(--ease-out);
+  }
+
+  .wallet-balance-value,
+  .topup-page .balance-amount span {
+    animation: ritz-balance 280ms var(--ease-out);
+  }
+
+  .topup-page .balance-meta-row {
+    animation: ritz-reveal 180ms var(--ease-out) 80ms backwards;
+  }
+
+  :is(.wallet-page, .topup-page) button:not(.nav-item) {
+    transition-property: transform, background-color, border-color, color, opacity;
+  }
+
+  :is(.wallet-page, .topup-page) button:not(.nav-item):active {
+    transition-duration: 85ms;
+  }
+
+  .wallet-primary-btn svg,
+  .wallet-secondary-btn svg,
+  .topup-primary-action svg,
+  .topup-back-btn svg {
+    transition: transform 180ms var(--ease-spring);
+  }
+
+  .wallet-primary-btn:active svg,
+  .topup-primary-action:active svg { transform: translate(2px, -2px); }
+  .wallet-secondary-btn:active svg { transform: rotate(90deg); }
+  .topup-back-btn:active svg { transform: translateX(-4px); }
+
+  .wallet-page .coupon-apply-btn:enabled {
+    animation: ritz-enable 210ms var(--ease-spring);
+  }
+
+  .topup-portal-notice,
+  .wallet-page .coupon-status-msg.success {
+    animation: ritz-reveal 235ms var(--ease-out);
+  }
+
+  .wallet-page .coupon-status-msg.error {
+    animation: ritz-nudge 250ms ease-out;
+  }
+
+  .wallet-page .coupon-apply-btn[aria-busy="true"],
+  .topup-verify-action[aria-busy="true"] {
+    position: relative;
+    overflow: hidden;
+    opacity: 1;
+  }
+
+  .wallet-page .coupon-apply-btn[aria-busy="true"]::before,
+  .topup-verify-action[aria-busy="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, currentColor, transparent 70%);
+    opacity: .15;
+    animation: ritz-sweep 1s ease-in-out 4 both;
+  }
+
+  .wallet-page .wallet-loading-state {
+    animation: ritz-pulse 850ms ease-in-out 5;
+  }
+
+  .wallet-tx-card:nth-child(-n+4) {
+    animation: ritz-reveal 250ms var(--ease-out) var(--ritz-delay, 60ms) backwards;
+  }
+
+  .topup-page .preset-chip {
+    animation: ritz-preset 225ms var(--ease-out) var(--ritz-delay, 60ms) backwards;
+  }
+
+  :is(.wallet-tx-card, .preset-chip):nth-child(2) { --ritz-delay: 90ms; }
+  :is(.wallet-tx-card, .preset-chip):nth-child(3) { --ritz-delay: 120ms; }
+  :is(.wallet-tx-card, .preset-chip):nth-child(4) { --ritz-delay: 150ms; }
+
+  .topup-page .preset-chip:active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+
+  @keyframes ritz-token {
+    from { opacity: .25; transform: perspective(130px) rotateY(-68deg); }
+    65% { opacity: 1; transform: perspective(130px) rotateY(14deg); }
+    to { transform: perspective(130px) rotateY(0); }
+  }
+
+  @keyframes ritz-reveal {
+    from { opacity: .35; transform: translateY(6px); }
+  }
+
+  @keyframes ritz-balance {
+    from { opacity: .68; transform: translateY(3px); }
+    65% { transform: translateY(-1px); }
+  }
+
+  @keyframes ritz-preset {
+    from { opacity: .45; translate: 0 4px; scale: .95; }
+  }
+
+  @keyframes ritz-enable {
+    from { scale: .96; }
+  }
+
+  @keyframes ritz-nudge {
+    25% { transform: translateX(-4px); }
+    55% { transform: translateX(3px); }
+    80% { transform: translateX(-1px); }
+  }
+
+  @keyframes ritz-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+
+  @keyframes ritz-pulse {
+    50% { opacity: .65; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.wallet-page, .topup-page) .spin-animation { animation: none; }
+  :is(.wallet-page, .topup-page) button:active { transform: none; }
+  :is(.wallet-page, .topup-page) button[aria-busy="true"] { opacity: .65; }
+}

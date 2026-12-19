@@ -1,0 +1,82 @@
+/* ═════════════════════════════════════════════════════════════
+   Website layout (>= 768px)
+
+   One fluid frame shared by the floating header and every page, so
+   the content fills the screen instead of a fixed 1280px column, and
+   the header and content edges line up on every page. Card grids add
+   columns as the screen widens instead of using fixed counts.
+   Loaded after every page stylesheet, so equal selectors resolve here.
+   ═════════════════════════════════════════════════════════════ */
+
+@media (min-width: 768px) {
+  :root {
+    /* The frame fills the screen; only ultra-wide monitors (over 2048px) get side margins. */
+    --app-max-width: 2048px;
+    /* Inner side padding of every page section (the floating header matches it). */
+    --desk-pad: clamp(20px, 2.5vw, 40px);
+  }
+
+  /* Home */
+  .home-page .desktop-home-hero { padding-inline: var(--desk-pad); }
+  .home-page :is(.section-header, .categories-grid, .search-container) { padding-inline: var(--desk-pad); }
+  .popular-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 228px), 1fr));
+    padding-inline: var(--desk-pad);
+  }
+  .items-list,
+  .search-results-section .items-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    padding-inline: var(--desk-pad);
+  }
+
+  /* Cart: items take the space, the bill keeps a readable width. */
+  .cart-page main {
+    max-width: var(--app-max-width);
+    padding-inline: var(--desk-pad) !important;
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 440px);
+  }
+  .cart-footer-bar {
+    max-width: var(--app-max-width);
+    padding-inline: var(--desk-pad);
+  }
+
+  /* Checkout: same split, with the pay button under the payment column. */
+  .checkout-page main {
+    max-width: var(--app-max-width);
+    padding-inline: var(--desk-pad) !important;
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 36vw, 540px);
+  }
+  .checkout-page .checkout-footer {
+    max-width: var(--app-max-width);
+    padding-inline: var(--desk-pad);
+  }
+  .checkout-page .place-order-button { width: clamp(380px, 36vw, 540px); max-width: none; }
+  .checkout-page .payment-notice { max-width: clamp(380px, 36vw, 540px); }
+
+  /* Orders: wide screens put the live ticket beside the history. */
+  .orders-content {
+    max-width: var(--app-max-width);
+    padding-inline: var(--desk-pad);
+  }
+  .orders-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+
+  /* Stall pages follow the frame too. */
+  .stall-detail-page .detail-content {
+    max-width: var(--app-max-width);
+    padding-inline: var(--desk-pad);
+  }
+  .wallet-page main { padding-inline: var(--desk-pad); }
+}
+
+@media (min-width: 1100px) {
+  main.orders-content:has(.latest-order-section):has(.previous-orders-section) {
+    display: grid;
+    grid-template-columns: clamp(380px, 36vw, 560px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  main.orders-content .latest-order-section {
+    position: sticky;
+    top: 96px;
+  }
+}

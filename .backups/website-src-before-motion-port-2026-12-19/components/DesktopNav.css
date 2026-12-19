@@ -1,0 +1,195 @@
+/* ═════════════════════════════════════════════════════════════
+   DesktopNav CSS — Visible ONLY on Desktop (>= 768px)
+   ═════════════════════════════════════════════════════════════ */
+
+.desktop-nav-bar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .desktop-nav-bar {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    width: 100%;
+    background: rgba(246, 248, 252, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  [data-theme='dark'] .desktop-nav-bar {
+    background: rgba(17, 17, 19, 0.9);
+  }
+
+  .desktop-nav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    height: 68px;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .desktop-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .desktop-brand-logo {
+    height: 34px;
+    width: auto;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+
+  .desktop-brand-title {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--text-dark);
+    letter-spacing: -0.03em;
+  }
+
+  .desktop-brand-accent {
+    color: var(--accent);
+  }
+
+  .desktop-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .desktop-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-mid);
+    transition: all 0.18s ease;
+    position: relative;
+  }
+
+  .desktop-nav-link:hover {
+    color: var(--text-dark);
+    background-color: var(--surface);
+  }
+
+  .desktop-nav-link.active {
+    color: var(--text-dark);
+    font-weight: 800;
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+  }
+
+  .desktop-nav-link.active::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 2px;
+    height: 2.5px;
+    border-radius: 999px;
+    background-color: var(--accent);
+  }
+
+  .desktop-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .desktop-wallet-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dark);
+    font-size: 0.85rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.18s ease;
+  }
+
+  .desktop-wallet-pill:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .desktop-cart-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dark);
+    font-size: 0.88rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.18s ease;
+  }
+
+  .desktop-cart-btn:hover {
+    border-color: var(--primary);
+  }
+
+  .desktop-cart-btn.has-items {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+    box-shadow: var(--shadow-pill);
+  }
+
+  .desktop-cart-btn.has-items:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+  }
+
+  .desktop-user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 5px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dark);
+    font-size: 0.85rem;
+    font-weight: 750;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.18s ease;
+  }
+
+  .desktop-user-chip:hover {
+    border-color: var(--accent);
+  }
+
+  .desktop-user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #18181b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.8rem;
+  }
+}

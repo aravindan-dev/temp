@@ -1,0 +1,284 @@
+/* ═════════════════════════════════════════════════════════════
+   Website motion layer (all widths, with desktop >= 768px parity)
+
+   The motion stylesheets ported from the mobile app now run at every
+   width. Those files assumed the phone layout for two things: the
+   easing variables and the elements that only become visible on a
+   phone. This file supplies both, so the same animations play on the
+   desktop layout. Everything that moves stays behind
+   prefers-reduced-motion: no-preference (see mobileMotion.css for the
+   reduced-motion settle).
+   ═════════════════════════════════════════════════════════════ */
+
+/* Defined only inside the phone query in mobileMotion.css. Without these,
+   every un-gated animation that uses them is invalid on desktop. */
+:root {
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.22, 1.44, .36, 1);
+}
+
+/* Wallet top-up notice on checkout (was an inline style). */
+.checkout-recharge-notice {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--text-dark);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+/* QR reveal: the shutters need a stage at every width, and they replace the
+   older focus-corner pulse around the code. */
+.orders-page .qr-container::after { display: none; }
+.code-stage {
+  display: grid;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  line-height: 0;
+  background: #fff;
+}
+
+@media (hover: hover) {
+  .favorite-action:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ─── Desktop layout: show what the phone layout showed ─── */
+@media (min-width: 768px) {
+  /* overflow-x: hidden on html and body (index.css) made body a scroll container that
+     never scrolls, so the sticky nav scrolled away and a flying cart item had nowhere
+     visible to land. clip keeps the same guard without creating a scroll container;
+     browsers without clip ignore this line and keep hidden. */
+  html, body { overflow-x: clip; }
+
+  /* Nav: the active tab is drawn by LiquidTabs (floatingBars.css), so the link itself stays clear. */
+  .desktop-nav-link { border: 1px solid transparent; }
+  .desktop-nav-link.active {
+    background-color: transparent;
+    box-shadow: none;
+    border-color: transparent;
+  }
+  .desktop-nav-link.active::after { content: none; }
+
+  /* Add-to-cart flight layer. cartFlight.ts measures from this box, so it only
+     needs a stable origin and must never take pointer events. */
+  .desk-flight-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Orders loading state. */
+  .orders-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--text-mid);
+  }
+  .orders-loading::before {
+    content: "";
+    width: 44px;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 4px;
+  }
+
+  /* The order ticket stays a sheet, sized for a wide screen. */
+  .orders-page .order-detail-modal {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  /* Checkout: the pay button shows its phases instead of a spinner, and the
+     result notice with its mark sits right above it. */
+  .checkout-page .checkout-desktop-notice,
+  .checkout-page .checkout-desktop-spinner { display: none !important; }
+  /* The paper ticket is taller than the payment card; spanning both rows keeps the
+     total right under the payment card instead of below the ticket's row. */
+  .checkout-page > main { grid-template-rows: auto 1fr; }
+  .checkout-page .checkout-order-summary { grid-row: span 2; }
+  .checkout-page .checkout-footer {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .checkout-page .place-order-button {
+    min-height: 54px;
+    overflow: hidden;
+    position: relative;
+    font-variant-numeric: tabular-nums;
+  }
+  .checkout-page .place-order-button[aria-busy="true"] {
+    opacity: 1;
+    background: #171815 !important;
+    cursor: progress;
+    padding-inline: 6px;
+  }
+  .payment-progress, .payment-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .payment-label svg { display: block; flex: none; color: var(--accent); }
+  .payment-progress {
+    display: grid;
+    grid-template-columns: 40px max-content;
+    width: max-content;
+    max-width: 100%;
+    gap: 10px;
+    margin-inline: auto;
+    white-space: nowrap;
+    font-size: 16px;
+    line-height: 1.3;
+    text-align: left;
+    color: #fff;
+  }
+  .payment-send, .payment-send svg, .payment-scan {
+    display: block;
+    width: 40px;
+    height: 28px;
+    color: #bef264;
+  }
+  .payment-scan { color: #77f3c6; }
+  .payment-caption, .payment-step { white-space: nowrap; font: inherit; }
+  .checkout-page .payment-notice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 380px;
+    padding-bottom: 12px;
+    color: var(--text-dark);
+    font-size: .88rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .payment-notice > div { min-width: 0; }
+  .payment-notice p { font-size: .8rem; color: var(--text-mid); margin-top: 2px; }
+
+  /* Payment result marks (checkout notice and the success screen). */
+  .payment-mark { display: block; width: 72px; flex: none; color: var(--text-mid); }
+  .mark-confirmed { color: #108459; width: 148px; }
+  [data-theme="dark"] .mark-confirmed { color: #38c893; }
+  .mark-failed { color: #d73546; }
+  .mark-credited { color: #0b8054; }
+  .mark-unconfirmed { color: #a05c0b; }
+  .mark-confirmed .parcel-seal { color: #0b8054; }
+  .parcel-seal, .parcel-sparks, .parcel-handle, .parcel-face, .parcel-side {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .success-page .success-icon-wrapper:has(.payment-mark) { animation: none; margin-bottom: 4px; }
+  .success-page .payment-mark + .success-icon { display: none; }
+
+  /* Preferences: the real switch, so the theme ripple starts under its thumb. */
+  .preferences-page .theme-desktop-state { display: none !important; }
+  .theme-toggle-track {
+    display: block;
+    flex: none;
+    width: 46px;
+    padding: 3px;
+    border-radius: 24px;
+    background: var(--text-mid);
+  }
+  .theme-toggle-track::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+  }
+  [aria-checked="true"] .theme-toggle-track { background: var(--primary); }
+  [aria-checked="true"] .theme-toggle-track::before { transform: translateX(20px); }
+
+  /* Profile saved tick on the avatar. */
+  .profile-page .profile-avatar-wrapper { position: relative; }
+  .profile-save-mark {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    right: -2px;
+    bottom: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    color: white;
+    background: #15803d;
+  }
+
+  /* Sign-in: name the step while it runs, and fill the phone-number rule as digits arrive. */
+  .mobile-progress-label { display: inline; margin-right: 3px; }
+  .mobile-digit-progress {
+    display: block;
+    position: absolute;
+    bottom: 5px;
+    inset-inline: 16px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--accent);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  /* Change PIN: one segment per digit. */
+  .pin-progress {
+    display: grid;
+    position: absolute;
+    bottom: 6px;
+    inset-inline: 16px;
+    gap: 4px;
+    grid-template-columns: repeat(6, 1fr);
+    pointer-events: none;
+  }
+  .pin-progress span { height: 3px; border-radius: 3px; background: var(--border); }
+  .pin-progress span::before {
+    content: '';
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .pin-progress span[data-filled="true"]::before { transform: scaleX(1); }
+}
+
+/* ─── Desktop-only motion (this file loads after every page stylesheet, so ties resolve here) ─── */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  /* Cart and wallet figures in the nav pop when they change. */
+  .desk-pop { display: inline-block; animation: motion-pop 280ms var(--ease-spring); }
+  .desktop-cart-btn.has-items .desk-cart-icon { animation: motion-tilt 330ms var(--ease-out); }
+  .desktop-nav-link svg { transition: transform 160ms var(--ease-out); }
+  .desktop-nav-link:not(.active):hover svg { transform: translateY(-1px) rotate(-6deg); }
+
+  /* The phone footers are centred with translateX(-50%); the desktop ones are static. */
+  .cart-footer-bar { animation-name: desk-footer-in; }
+
+  /* The ticket pops in on a wide screen instead of rising a full screen height. */
+  .orders-page .order-detail-modal {
+    animation: desk-sheet-in 300ms var(--ease-out);
+  }
+  .orders-page [data-exiting] > .order-detail-modal {
+    animation: desk-sheet-in 300ms var(--ease-out), desk-sheet-out 185ms ease-in forwards;
+  }
+
+}
+
+@keyframes desk-footer-in { from { opacity: .72; translate: 0 8px; } }
+@keyframes desk-sheet-in { from { opacity: .4; translate: 0 48px; scale: .97; } }
+@keyframes desk-sheet-out { to { opacity: 0; translate: 0 40px; } }

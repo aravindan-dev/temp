@@ -1,0 +1,51 @@
+# Node dependencies (All subdirectories)
+node_modules/
+**/node_modules/
+
+# Production builds
+dist/
+**/dist/
+build/
+**/build/
+out/
+
+# Java / Maven build output
+target/
+**/target/
+*.class
+*.jar
+*.war
+
+# Environment & Secret files
+.env
+.env.*
+*.env
+backend/razorpay.env
+backend/src/main/resources/application-local.properties
+counter-frontend/.env
+client_secret.json
+client_secret*.json
+tillo_secret.json
+service_account.json
+
+# Local Backups & Temporary files
+backups/
+**/backups/
+uploads/
+**/uploads/
+*.dump
+*.gz
+*.log
+*.tmp
+
+# IDE & System files
+.DS_Store
+Thumbs.db
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+
+# Python cache
+__pycache__/
+*.pyc

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="6" y="6" width="52" height="52" rx="16" fill="#EEF2FF"/>
+  <path d="M32 14.5L50 23L32 31.5L14 23L32 14.5Z" fill="url(#vcCap)" stroke="#3730A3" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M21 26.8V36C21 40.4 25.9 43.5 32 43.5C38.1 43.5 43 40.4 43 36V26.8" stroke="#4338CA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47.5 24.5V36" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="47.5" cy="38" r="2.4" fill="#F59E0B"/>
+  <circle cx="32" cy="45.5" r="5" fill="#4F46E5" stroke="#FFFFFF" stroke-width="1.6"/>
+  <path d="M30 45.5L31.4 46.9L34.2 44.1" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="vcCap" x1="32" y1="14.5" x2="32" y2="31.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+</svg>

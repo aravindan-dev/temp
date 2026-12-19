@@ -1,0 +1,45 @@
+.payment-mark { display: none; }
+@media (max-width: 767px) {
+  .payment-mark { display: block; width: 72px; flex: none; color: var(--text-mid); }
+  .mark-confirmed { color: #108459; width: 148px; }
+  [data-theme="dark"] .mark-confirmed { color: #38c893; }
+  .mark-failed { color: #d73546; }
+  .mark-credited { color: #0b8054; }
+  .mark-unconfirmed { color: #a05c0b; }
+  .mark-confirmed .parcel-seal { color: #0b8054; }
+  .parcel-seal, .parcel-sparks, .parcel-handle, .parcel-face, .parcel-side {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .parcel-grid { animation: parcel-ground 370ms var(--ease-out) both; transform-origin: center 70%; }
+  .parcel-line, .parcel-status, .parcel-handle {
+    stroke-dasharray: 1;
+    animation: parcel-draw 480ms var(--ease-out) both;
+  }
+  .parcel-lid { animation-duration: 265ms; animation-delay: 75ms; }
+  .parcel-fold { animation-duration: 220ms; animation-delay: 125ms; }
+  .parcel-handle { animation-duration: 270ms; animation-delay: 155ms; }
+  .parcel-tape { animation-duration: 260ms; animation-delay: 200ms; }
+  .parcel-label { animation-duration: 165ms; animation-delay: 235ms; }
+  .parcel-face, .parcel-side { animation: parcel-face 260ms ease-out 220ms backwards; }
+  .parcel-seal { animation: parcel-seal 300ms var(--ease-spring) 290ms backwards; }
+  .parcel-status { animation-duration: 250ms; animation-delay: 395ms; }
+  .mark-credited .parcel-seal { animation-name: parcel-credit; }
+  .mark-unconfirmed .parcel-seal { animation-timing-function: var(--ease-out); }
+  .mark-closed .parcel-seal { animation-duration: 215ms; animation-timing-function: var(--ease-out); }
+  .parcel-sparks { animation: parcel-burst 520ms var(--ease-out) 420ms both; }
+  .mark-failed .parcel-box { animation: parcel-stop 310ms ease-in-out 240ms; }
+}
+@keyframes parcel-ground { from { scale: .45; opacity: 0; } }
+@keyframes parcel-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes parcel-face { from { opacity: 0; } }
+@keyframes parcel-credit { from { scale: .65; translate: 0 -9px; opacity: 0; } }
+@keyframes parcel-seal { from { scale: .2; opacity: 0; } }
+@keyframes parcel-burst {
+  0% { scale: .65; opacity: 0; }
+  45% { opacity: 1; }
+  100% { scale: 1.1; opacity: 0; }
+}
+@keyframes parcel-stop { 25%, 75% { translate: -2px; } 50% { translate: 2px; } }

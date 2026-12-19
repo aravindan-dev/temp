@@ -1,0 +1,99 @@
+.favorite-icon {
+  position: relative;
+  display: grid;
+  pointer-events: none;
+}
+
+.favorite-icon > svg {
+  grid-area: 1 / 1;
+}
+
+.favorite-fill {
+  color: #ef4444;
+  clip-path: inset(100% 0 0);
+}
+
+.favorite-action[aria-pressed="true"] .favorite-icon {
+  color: #ef4444;
+}
+
+.favorite-action[aria-pressed="true"] .favorite-fill {
+  clip-path: inset(0);
+}
+
+@media (max-width: 767px) {
+  .favorite-action:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .favorite-action::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: inherit;
+  }
+
+  .favorite-icon { transition: color 125ms ease-out; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .favorite-fill {
+    transition: clip-path 215ms cubic-bezier(.36, 0, .72, .68);
+  }
+
+  .favorite-action[aria-pressed="true"] .favorite-fill {
+    transition: clip-path 285ms cubic-bezier(.32, .05, .22, 1);
+  }
+
+  .favorite-action[data-response="save"] .favorite-icon {
+    animation: heart-beat 445ms cubic-bezier(.25, .68, .32, 1);
+  }
+
+  .favorite-action[data-response="remove"] .favorite-icon {
+    animation: heart-release 260ms var(--ease-out);
+  }
+
+  .favorite-action[data-response="save"] .favorite-icon::before,
+  .favorite-action[data-response="save"] .favorite-icon::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .favorite-action[data-response="save"] .favorite-icon::before {
+    inset: -4px;
+    border: 1px solid #fb7185;
+    animation: heart-ring 265ms 105ms var(--ease-out);
+  }
+
+  .favorite-action[data-response="save"] .favorite-icon::after {
+    inset: calc(50% - 1.5px);
+    box-shadow: 0 -16px #f43f5e, 14px -8px #fbbf24, 14px 8px #f43f5e,
+                0 16px #fbbf24, -14px 8px #f43f5e, -14px -8px #fbbf24;
+    animation: heart-drops 300ms 130ms cubic-bezier(.3, .65, .24, 1);
+  }
+
+  @keyframes heart-beat {
+    12% { transform: scale(.83); }
+    42% { transform: scale(1.23) rotate(-5deg); }
+    72% { transform: scale(.96) rotate(1deg); }
+    100% { transform: none; }
+  }
+
+  @keyframes heart-release {
+    40% { transform: scale(.8) rotate(7deg); }
+  }
+
+  @keyframes heart-ring {
+    from { opacity: .85; transform: scale(.62); }
+    to { opacity: 0; transform: scale(1.5); }
+  }
+
+  @keyframes heart-drops {
+    0% { opacity: 0; transform: scale(.65); }
+    28% { opacity: 1; }
+    100% { opacity: 0; transform: rotate(14deg) scale(1.38); }
+  }
+}

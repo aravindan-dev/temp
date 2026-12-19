@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="6" y="6" width="52" height="52" rx="16" fill="#F5F3FF"/>
+  <path d="M28.5 11.5C28.5 13.6 30.1 15 32 15C33.9 15 35.5 13.6 35.5 11.5" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="17" y="16" width="30" height="35" rx="5.5" fill="url(#gateCard)" stroke="#5B21B6" stroke-width="2"/>
+  <rect x="27" y="19" width="10" height="2.6" rx="1.3" fill="#EDE9FE"/>
+  <circle cx="25.5" cy="30" r="3.4" fill="#EDE9FE"/>
+  <path d="M20.5 38C21.2 35.5 23 34.4 25.5 34.4C28 34.4 29.8 35.5 30.5 38" stroke="#EDE9FE" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M34 29H42M34 34H40.5" stroke="#DDD6FE" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="39.5" cy="42.5" r="5" fill="#10B981" stroke="#FFFFFF" stroke-width="1.6"/>
+  <path d="M37.4 42.5L39 44.1L41.8 41.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="gateCard" x1="17" y1="16" x2="47" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
+    </linearGradient>
+  </defs>
+</svg>

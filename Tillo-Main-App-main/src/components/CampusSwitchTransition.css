@@ -1,0 +1,145 @@
+.campus-curtain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  pointer-events: all;
+  overflow: hidden;
+  --curtain-1: #f5a623;
+  --curtain-2: #d97706;
+  --curtain-3: #92400e;
+  --curtain-4: #18181b;
+}
+
+[data-theme='dark'] .campus-curtain-overlay {
+  --curtain-1: #f43f5e;
+  --curtain-2: #be123c;
+  --curtain-3: #881337;
+  --curtain-4: #18181b;
+}
+
+.campus-curtain-layer {
+  position: fixed;
+  inset: 0;
+  will-change: transform;
+  transform: translate3d(-101%, 0, 0);
+}
+
+/* Lightest trailing highlight enters first, followed in staggered cadence */
+.campus-curtain-layer.layer-1 {
+  background: var(--curtain-1);
+  z-index: 1;
+  animation: curtainSweepInOut 860ms cubic-bezier(0.76, 0, 0.24, 1) 0ms both;
+}
+
+.campus-curtain-layer.layer-2 {
+  background: var(--curtain-2);
+  z-index: 2;
+  animation: curtainSweepInOut 840ms cubic-bezier(0.76, 0, 0.24, 1) 55ms both;
+}
+
+.campus-curtain-layer.layer-3 {
+  background: var(--curtain-3);
+  z-index: 3;
+  animation: curtainSweepInOut 820ms cubic-bezier(0.76, 0, 0.24, 1) 110ms both;
+}
+
+.campus-curtain-layer.layer-4 {
+  background: var(--curtain-4);
+  z-index: 4;
+  animation: curtainSweepInOut 790ms cubic-bezier(0.76, 0, 0.24, 1) 165ms both;
+}
+
+@keyframes curtainSweepInOut {
+  0% {
+    transform: translate3d(-101%, 0, 0);
+  }
+  38% {
+    transform: translate3d(0%, 0, 0);
+  }
+  54% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(101%, 0, 0);
+  }
+}
+
+.campus-curtain-center {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.campus-curtain-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  animation: curtainBadgeReveal 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.campus-curtain-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.campus-curtain-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  gap: 2px;
+}
+
+.campus-curtain-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.campus-curtain-title {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+@keyframes curtainBadgeReveal {
+  0%, 18% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  38%, 62% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  84%, 100% {
+    opacity: 0;
+    transform: scale(1.03) translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campus-curtain-overlay {
+    display: none;
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="6" y="6" width="52" height="52" rx="16" fill="#FFF7ED"/>
+  <path d="M16 37C16 27.611 23.163 20 32 20C40.837 20 48 27.611 48 37H16Z" fill="url(#canteenDome)" stroke="#C2410C" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="32" cy="16.5" r="3" fill="#F59E0B" stroke="#C2410C" stroke-width="1.8"/>
+  <path d="M12 41.5H52" stroke="#9A3412" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M22.5 30C24.2 26.8 26.9 25 30 24.4" stroke="#FEF3C7" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M19 46.5H45" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="canteenDome" x1="32" y1="20" x2="32" y2="37" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+</svg>

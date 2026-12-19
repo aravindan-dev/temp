@@ -1,0 +1,234 @@
+/* Shared admin shell. Keep the document as the scroller so dialogs and print views stay independent. */
+.desk-frame { --line:#e0e6ee; --ink:#152238; --muted:#586780; --blue:#164ca2; --gut:clamp(16px,2.2vw,36px); --side:232px; min-height:100dvh; color:var(--ink); background:#f5f7fa; font-size:14px }
+.desk-frame :is(button,a,select,summary):not(:disabled) { cursor:pointer; touch-action:manipulation }
+.desk-frame :is(button,a,select,input,summary):focus-visible { outline:3px solid #6299ea; outline-offset:2px }
+.desk-side { display:flex; flex-direction:column; background:white; width:var(--side); height:100dvh; border-right:1px solid var(--line); color:#374862 }
+.desk-frame>.desk-side { position:fixed; inset:0 auto 0 0; z-index:41 }
+.desk-logo,.desk-out,.desk-side nav a,.desk-top,.desk-crumb,.desk-search,.desk-settings,.desk-alerts>button,.desk-toggle,.desk-pop>button { display:flex; align-items:center; gap:11px }
+.desk-logo { padding:18px 19px; color:var(--ink); font-size:17px; font-weight:770; line-height:1.28; letter-spacing:-.6px }
+.desk-logo small { display:block; margin-top:2px; font-size:12px; color:var(--muted); letter-spacing:0; font-weight:500 }
+.desk-logo button { margin-left:auto; padding:10px }
+.desk-side nav { flex:1; min-height:0; overflow:auto; padding:0 12px 20px; overscroll-behavior:contain }
+.desk-side nav h2 { margin:21px 12px 8px; color:#677892; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.11em }
+.desk-side nav section:first-child h2 { margin-top:10px }
+.desk-side nav a,.desk-out { position:relative; font-size:13px; font-weight:550; border-radius:9px; padding:10px 12px; min-height:41px; line-height:1.3; margin:2px 0 }
+.desk-side nav a:hover,.desk-top :is(a,button):hover { background:#f2f5f9 }
+.desk-side nav a.active { background:#eaf1ff; color:var(--blue); font-weight:720 }
+.desk-side nav a.active:before { content:""; position:absolute; left:0; top:10px; bottom:10px; border-radius:3px; width:3px; background:#2661c2 }
+.desk-out { margin:8px 12px max(12px,env(safe-area-inset-bottom)); color:#a12b37 }
+.desk-out:hover { background:#fff1f1 }
+.desk-main { margin-left:var(--side); display:flex; flex-direction:column; min-height:100dvh; min-width:0 }
+.desk-top { position:sticky; z-index:40; top:0; min-height:68px; padding:10px var(--gut); border-bottom:1px solid var(--line); background:#fffffff7; gap:12px }
+.desk-crumb { gap:10px; color:var(--muted); font-size:13px }
+.desk-crumb b { color:var(--ink); font-weight:650 }
+.desk-preview { color:#8e4c12; background:#fff3dc; border-radius:6px; font-size:11px; padding:5px 8px; font-weight:650; white-space:nowrap }
+.desk-toggle,.desk-settings,.desk-alerts>button { width:40px; height:40px; justify-content:center; border-radius:10px; color:#40516a; flex-shrink:0 }
+.desk-toggle { display:none }
+.desk-search { background:#f5f7fb; color:var(--muted); position:relative; gap:8px; border-radius:10px; min-width:0; margin-left:auto; width:min(29%,320px); border:1px solid #e3e9f1; padding:0 11px; height:39px }
+.desk-search>svg { flex-shrink:0 }
+.desk-search input { outline:0!important; color:var(--ink); font-size:13px; width:100%; min-width:0 }
+.desk-search:focus-within { border-color:#588bec; background:white; box-shadow:0 0 0 3px #588bec1f }
+.desk-search kbd { white-space:nowrap; background:white; padding:2px 6px; font:11px inherit; font-size:11px; border-radius:5px; border:1px solid var(--line) }
+.desk-alerts { position:relative }
+.desk-alerts i { position:absolute; top:7px; right:8px; background:#f47433; width:8px; height:8px; border:1px solid white; border-radius:50% }
+.desk-pop { position:absolute; top:calc(100% + 9px); right:0; min-width:315px; width:max-content; max-width:360px; max-height:68dvh; overflow:auto; background:white; border-radius:14px; padding:7px; border:1px solid var(--line); box-shadow:0 14px 44px #122f511a; font-size:13px }
+.desk-pop>button,.desk-pop>div,.desk-pop>p { text-align:left; width:100%; padding:12px; border-radius:9px }
+.desk-pop>div { display:flex; align-items:center; justify-content:space-between }
+.desk-pop>div button,.desk-pop>button[data-selected="true"] { background:#edf3ff; color:var(--blue) }
+.desk-pop small { margin-left:auto }
+.desk-drawer { width:min(300px,90vw); height:100dvh; max-height:none; border:0; padding:0; margin:0; position:fixed }
+.desk-drawer::backdrop { background:#081a3359 }
+.desk-drawer .desk-side { width:100%; padding-top:env(safe-area-inset-top) }
+.desk-drawer nav a { min-height:44px }
+body:has(.desk-drawer[open]) { overflow:hidden }
+.admin-page { width:min(100%,1580px); margin:0 auto; padding:var(--gut); flex:1; min-width:0 }
+.desk-footer { text-align:center; padding:12px 0 22px; color:#586880; font-size:10px; font-weight:600; letter-spacing:.09em; text-transform:uppercase }
+.desk-footer>div { width:138px; aspect-ratio:4; overflow:hidden; margin:6px auto 0 }
+.desk-footer img { width:100%; transform:translateY(-24%) }
+.admin-page>div:not(.overview) { padding:0; min-height:0; background:transparent; max-width:none }
+.admin-page :is(h1,.admin-page-title) { font-size:clamp(22px,2vw,28px); line-height:1.2; font-weight:720; color:#152238; letter-spacing:-.036em; text-transform:none }
+.admin-page :is(.tracking-widest,.tracking-wider) { letter-spacing:.04em }
+.admin-page .font-black { font-weight:710 }
+.admin-page .text-slate-400 { color:#62748b }
+.admin-page :is(.rounded-3xl,.rounded-2xl,.premium-card,[class*="rounded-[2"]) { border-radius:16px }
+.admin-page :is(.shadow-xl,.shadow-lg,.shadow-2xl):not(.fixed *) { box-shadow:0 3px 12px #1a39540c }
+.admin-panel,.admin-page .bg-white:is(.rounded-3xl,.rounded-2xl,.premium-card,[class*="rounded-[2"]) { background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 2px 4px #14284604 }
+.admin-page .grid>* { min-width:0 }
+.admin-page .grid { gap:18px }
+.admin-page :is(.bg-indigo-600,.bg-indigo-700,.bg-\[\#003317\],.bg-\[\#001828\]) { background-color:var(--blue) }
+.admin-page :is(.text-indigo-600,.text-indigo-700,.text-\[\#003317\]) { color:var(--blue) }
+.admin-page :is(.bg-indigo-50,.bg-indigo-100) { background:#eaf2ff }
+.admin-page :is(input,select,textarea) { max-width:100%; min-width:0 }
+.admin-page button { letter-spacing:0; text-transform:none; transition-property:background-color,color,box-shadow,opacity,transform; transition-duration:.16s }
+.admin-page button:disabled { cursor:not-allowed }
+.admin-page button:active:not(:disabled) { scale:.974 }
+.admin-page-heading { display:flex; align-items:center; gap:14px; justify-content:space-between; flex-wrap:wrap }
+.admin-action { display:inline-flex; align-items:center; justify-content:center; gap:8px; color:white; background:var(--blue); font-size:13px; padding:0 17px; min-height:41px; border-radius:10px; font-weight:620 }
+.admin-action:hover { background:#0c397c }
+.admin-page :is(.admin-table-scroll,div:has(>table)) { overflow-x:auto; overscroll-behavior-x:contain }
+.admin-page table { width:100%; font-variant-numeric:tabular-nums; text-align:left }
+.admin-page table th { background:#f7f9fc; color:#546782; font-size:11.5px; text-transform:none; letter-spacing:.01em; font-weight:650; white-space:nowrap; padding-block:13px }
+.admin-page table :is(th,td) { padding-inline:16px }
+.admin-page table tr { border-bottom:1px solid #ebeff5 }
+.admin-page table tbody tr:last-child { border:0 }
+.admin-page table td { padding-block:14px; font-size:13px }
+.admin-page table tbody tr:hover { background:#f4f8ff }
+.admin-page table :is(button,div).opacity-0 { opacity:1 }
+.admin-page :is(.text-\[9px\],.text-\[10px\]) { font-size:11px }
+.admin-page [class*="min-h-screen"] { min-height:auto }
+.admin-page .fixed.inset-0 { z-index:70 }
+@media(max-width:1050px) {
+  .desk-frame>.desk-side { display:none }
+  .desk-main { margin:0 }
+  .desk-toggle { display:flex }
+  .desk-top { gap:6px; padding-inline:12px; min-height:60px }
+  .desk-search { width:min(260px,34vw) }
+}
+@media(max-width:767px) {
+  .desk-crumb,.desk-search kbd { display:none }
+  .desk-search { flex:1; max-width:none }
+  .desk-top { padding:8px; gap:3px }
+  .desk-top .desk-pop { position:fixed; top:61px; left:10px; right:10px; min-width:0; max-width:none; width:auto }
+  .desk-preview { font-size:10px; padding:4px }
+  .desk-search input,.admin-page :is(input,select,textarea) { font-size:16px }
+  .admin-page>div:not(.overview)>div:is(.flex,.grid,.bg-white),.admin-page-heading { flex-wrap:wrap; gap:12px; min-width:0; max-width:100% }
+  .admin-page>div:not(.overview)>div.flex>div { max-width:100%; flex-wrap:wrap; min-width:0 }
+  .admin-page>div :is(.p-8,.p-10,.p-6):not(.fixed) { padding:16px }
+  .admin-page table { min-width:630px }
+  .admin-page :is(.fixed.inset-0,.fixed.inset-0>div) { max-height:100dvh; overflow:auto }
+  .admin-page .fixed.inset-0>div { max-width:100% }
+  .admin-page .grid { gap:12px }
+  .admin-page .grid-cols-4,.admin-page .grid-cols-3 { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:400px) { .desk-top .desk-settings { display:none } }
+@media(prefers-reduced-motion:no-preference) {
+  .desk-side nav a,.desk-top :is(button,a),.admin-page tbody tr { transition:background-color .17s,color .17s }
+  .desk-side nav a.active:before { animation:desk-mark .3s ease-out }
+  .desk-side nav a.active svg { animation:desk-tick .32s ease-out }
+  .desk-drawer[open] { animation:desk-drawer .25s cubic-bezier(.18,.82,.25,1) }
+  .desk-pop { animation:desk-pop .19s ease-out }
+  .desk-pop>button,.admin-page h1,.admin-page tbody tr:nth-child(-n+12),.admin-page>div:not(.overview)>.grid>div { animation:desk-enter .29s cubic-bezier(.18,.72,.24,1) backwards }
+  .admin-page tbody tr:nth-child(2),.admin-page .grid>div:nth-child(2) { animation-delay:35ms }
+  .admin-page tbody tr:nth-child(3),.admin-page .grid>div:nth-child(3) { animation-delay:65ms }
+  .admin-page tbody tr:nth-child(n+4),.admin-page .grid>div:nth-child(n+4) { animation-delay:90ms }
+  .admin-page>div:not(.overview) { animation:desk-fade .23s ease-out }
+  .admin-page :is(select,input):focus { transition:box-shadow .16s,border-color .16s }
+  .desk-settings:hover svg,.desk-alerts button[aria-expanded=true] svg,.admin-page button[aria-pressed=true] svg { animation:desk-tick .32s ease-out }
+  .admin-page :is(.fixed.inset-0)>.bg-white { animation:desk-pop .23s ease-out }
+}
+@keyframes desk-mark { from { transform:scaleY(.1) } }
+@keyframes desk-tick { 35% { transform:rotate(-9deg) scale(1.09) } 72% { transform:rotate(4deg) } }
+@keyframes desk-drawer { from { transform:translateX(-100%) } }
+@keyframes desk-enter { from { opacity:.15; translate:0 8px } }
+@keyframes desk-fade { from { opacity:.42 } }
+@keyframes desk-pop { from { opacity:.25; translate:0 -6px; scale:.984 } }
+@media(prefers-reduced-motion:reduce) {
+  #root *,#root *::before,#root *::after { animation:none!important;transition:none!important;scroll-behavior:auto!important }
+  #root .animate-spin { background-image:none!important; border:2px dotted currentColor!important }
+}
+
+/* Keep date filters and the two order panes usable on touch screens. */
+.admin-page .order-workspace { height:calc(100dvh - 68px - 2 * var(--gut)); min-height:640px; gap:14px }
+.order-workspace>div:first-child { border:1px solid var(--line); border-radius:14px; padding:12px }
+.order-workspace form>div:has(input,select),.order-workspace form>button { min-height:38px }
+.order-workspace form input[type=date] { width:122px; font-size:12px }
+.order-workspace>.flex-1.overflow-hidden { padding:0; gap:14px }
+.admin-page .intent-stats>div { flex-wrap:wrap; overflow-wrap:anywhere }
+.admin-page .intent-tools { flex-wrap:wrap; gap:12px }
+.admin-page .intent-tools select { appearance:auto; min-width:110px; padding-inline:10px }
+.admin-page :is(button,select,input,textarea,a):focus-visible { outline:3px solid #4387eb; outline-offset:2px }
+.admin-page :is(input,textarea):focus { border-color:#83a7de }
+.admin-page table :is(th,td) { vertical-align:middle }
+.admin-page table th { position:sticky; top:0; z-index:1 }
+.admin-page .desk-pagination { flex-wrap:wrap; gap:16px }
+.admin-page .desk-pagination button { min-height:34px; min-width:34px }
+.admin-page .desk-pagination span { text-transform:none; letter-spacing:0 }
+.admin-login,.admin-missing { --blue:#164ca2; min-height:100dvh; color:#152238 }
+.admin-login .max-w-md { border-radius:22px; background:#fffffff5; box-shadow:0 14px 48px #13223820 }
+.admin-login button[type=submit] { background:var(--blue) }
+.admin-login button,.admin-missing :is(a,button) { cursor:pointer; transition:background-color .18s,transform .18s }
+.admin-login .admin-action,.admin-missing .admin-action { min-height:46px }
+.admin-login .max-w-md span.text-slate-400,.admin-login .max-w-md p[class*="uppercase"] { color:#5e6e85; letter-spacing:.06em }
+.admin-missing { background:#f6f9fe; display:grid; place-items:center; padding:24px 16px; text-align:center }
+.admin-missing section { width:min(450px,100%); min-width:0 }
+.admin-missing section>svg { display:block; margin:0 auto; width:min(100%,330px); height:auto }
+.admin-missing h1 { font-size:clamp(26px,4vw,36px); font-weight:750; margin:12px 0 8px; letter-spacing:-.035em }
+.admin-missing p { color:#52637d; font-size:15px; line-height:1.55; text-wrap:balance }
+.admin-missing :is(section>div,nav) { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:25px }
+.admin-missing button { background:white; border:1px solid #d8e1f1; border-radius:10px; display:flex; align-items:center; gap:6px; padding:0 15px; font-weight:600; font-size:14px; min-height:46px }
+.admin-missing nav { border-top:1px solid #dae3f0; padding-top:14px; gap:4px 18px }
+.admin-missing nav a { font-size:13px; font-weight:600; color:var(--blue); padding:10px 0 }
+.admin-missing nav a:hover { text-decoration:underline }
+.admin-missing .receipt-lens { transform-origin:209px 130px }
+@media(max-width:1023px) {
+ .admin-page .order-workspace { height:auto; overflow:visible }
+ .admin-page .order-workspace>.flex-1.overflow-hidden { flex:auto; overflow:visible; flex-wrap:nowrap }
+ .order-workspace>.flex-1>.flex-1 { flex:auto; min-height:520px }
+ .order-workspace form { gap:7px }
+ .order-workspace form>div:has(input[type=date]) { width:100%; height:auto; padding-block:6px; flex:none; flex-wrap:wrap }
+ .order-workspace form>div:has(select) { flex:1; min-width:0 }
+ .order-workspace form select { font-size:13px }
+}
+@media(max-width:767px) {
+ .admin-page .purchase-range { width:100%; max-width:100%; display:flex; flex-wrap:wrap; justify-content:start; gap:4px }
+ .admin-page .purchase-range button { padding:8px 7px; flex:auto; font-size:12px }
+ .admin-page .desk-pagination { gap:6px; justify-content:space-between; padding:10px }
+ .admin-page .desk-pagination>div { gap:4px }
+ .admin-page .desk-pagination select { font-size:14px }
+ .admin-page .intent-tools>div { gap:8px }
+ .admin-page .intent-tools>div:last-child { width:100%; justify-content:space-between }
+ .admin-page .intent-tools button { padding:10px 11px }
+ .admin-page .intent-tools select { font-size:14px }
+ .admin-page .intent-stats>div { flex-direction:column; align-items:flex-start; padding:14px; gap:10px }
+ .admin-page .intent-stats h3 { font-size:18px }
+ .admin-page .intent-stats p { color:#536681 }
+ .admin-page>div:not(.overview)>div:first-child { margin-bottom:18px }
+ .admin-page div:has(>table) { scrollbar-width:thin; scrollbar-color:#aabbd4 #edf2fa }
+ .admin-page table :is(th,td) { padding-inline:12px }
+ .admin-page :is(.order-workspace,.intent-tools) button { min-height:38px }
+ .admin-login .max-w-md { gap:10px }
+}
+@media(prefers-reduced-motion:no-preference) {
+ .order-focus { animation:desk-detail .26s cubic-bezier(.18,.75,.24,1) }
+ .admin-page table tbody tr { transition:background .15s ease }
+ .admin-page .intent-stats svg,.admin-login .max-w-md,.admin-missing section { animation:desk-enter .34s cubic-bezier(.18,.75,.24,1) backwards }
+ .admin-page button:hover:not(:disabled)>svg:only-child { animation:desk-tick .3s ease-out }
+}
+@keyframes desk-detail { from { opacity:.35; translate:9px 0 } }
+@media(prefers-reduced-motion:no-preference) {
+ .admin-missing .receipt-lens { animation:desk-search 2.2s ease-in-out 2 }
+ .admin-login .admin-action:active,.admin-missing :is(button,a):active { transform:scale(.97) }
+}
+@keyframes desk-search { 38% { translate:-65px -13px; rotate:8deg } 70% { translate:-28px -32px; rotate:-6deg } }
+
+.admin-page>.desk-loading { padding-top:22px; color:var(--muted) }
+.desk-loading::after { content:""; display:block; height:140px; margin-top:12px; border-radius:16px; background:#e7edf7 }
+@media(prefers-reduced-motion:no-preference) {
+ .desk-loading::after { animation:desk-fade .7s ease alternate infinite }
+}
+@media(max-width:767px) {
+ .admin-page .order-workspace>div:first-child { margin-bottom:0 }
+ .order-workspace form>div:has(input[type=date]) { flex-wrap:nowrap; justify-content:space-evenly; padding-inline:5px; gap:3px }
+ .order-workspace form>div:has(input[type=date])>svg { display:none }
+ .order-workspace form input[type=date] { flex:1; min-width:0; max-width:150px; width:calc(50% - 6px) }
+ .order-workspace form>div:has(select) { flex:1 1 44%; padding-inline:7px }
+ .order-workspace form>div:has(input[type=text]) { flex:1 1 100%; min-width:0 }
+ .order-workspace form input[type=text] { font-size:14px }
+ .order-workspace form>button[type=submit] { flex:auto; justify-content:center; font-size:14px }
+ .order-workspace form>button[type=button] { width:42px }
+ .order-workspace>.flex-1>div:first-child { height:clamp(315px,44svh,390px) }
+ .admin-page .desk-pagination { flex-wrap:nowrap; padding:8px 7px }
+ .admin-page .desk-pagination>div:first-child>span { font-size:0 }
+ .admin-page .desk-pagination>div:first-child>span::before { content:"Rows"; font-size:12px }
+ .admin-page .desk-pagination>div:last-child { gap:0 }
+}
+@media(max-width:364px) {
+ .order-workspace form>div:has(select)>svg { display:none }
+ .admin-page .desk-pagination>div:first-child>span { display:none }
+}
+@media print {
+  .desk-main { margin:0!important; display:block }
+  .desk-top,.desk-side,.desk-footer { display:none!important }
+  .admin-page { padding:0 }
+  .admin-page * { animation:none!important }
+}

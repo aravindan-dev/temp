@@ -1,0 +1,499 @@
+/* ═══════════════════════════════════════════════
+   Wallet & RITZ Screen — Professional UI System
+   ═══════════════════════════════════════════════ */
+
+.wallet-page {
+  min-height: 100vh;
+  background-color: var(--bg);
+}
+
+.wallet-page main {
+  padding: 16px 20px 100px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .wallet-page main {
+    padding: 24px 32px 110px;
+  }
+}
+
+/* ── Modern Premium Balance Card ─────────────── */
+.wallet-balance-card {
+  background: linear-gradient(135deg, #0b132b 0%, #1c2541 55%, #3a0ca3 100%);
+  color: #ffffff;
+  padding: 22px 20px;
+  border-radius: 22px;
+  box-shadow: 0 10px 28px -6px rgba(11, 19, 43, 0.35), 0 4px 12px rgba(58, 12, 163, 0.2);
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wallet-balance-card::before {
+  content: '';
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(114, 9, 183, 0.35) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.wallet-balance-card::after {
+  content: '';
+  position: absolute;
+  bottom: -40px;
+  left: 20px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(76, 201, 240, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.wallet-balance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.wallet-balance-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wallet-balance-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.wallet-status-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wallet-refresh-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.wallet-refresh-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.wallet-refresh-btn:active {
+  transform: scale(0.92);
+}
+
+.wallet-balance-display {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+.wallet-token-image {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  align-self: center;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.wallet-balance-symbol {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #a5b4fc;
+  line-height: 1;
+}
+
+.wallet-balance-value {
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.wallet-balance-rate {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 18px;
+  font-weight: 500;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Recharge Action Buttons ─────────────────── */
+.wallet-actions-row {
+  display: flex;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.wallet-primary-btn {
+  flex: 1.6;
+  background: #ffffff;
+  color: #0f172a;
+  height: 44px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  font-family: inherit;
+  padding: 0 14px;
+}
+
+.wallet-primary-btn:hover {
+  background: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.wallet-primary-btn:active {
+  transform: scale(0.98);
+}
+
+.wallet-secondary-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  height: 44px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.84rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+  font-family: inherit;
+  padding: 0 12px;
+}
+
+.wallet-secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.wallet-secondary-btn:active {
+  transform: scale(0.98);
+}
+
+/* ── Seamless Notice Banner ───────────────────── */
+.wallet-notice-card {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.wallet-notice-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wallet-notice-text {
+  font-size: 0.8rem;
+  color: var(--text-mid);
+  line-height: 1.4;
+}
+
+.wallet-notice-text strong {
+  color: var(--text-dark);
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 2px;
+}
+
+/* ── Coupon Voucher Card ──────────────────────── */
+.wallet-coupon-card {
+  background-color: var(--surface);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.wallet-coupon-card h4 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.wallet-coupon-card p {
+  font-size: 0.8rem;
+  color: var(--text-mid);
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+.coupon-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.coupon-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.coupon-input {
+  flex: 1;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-dark);
+  font-size: 0.88rem;
+  font-weight: 700;
+  outline: none;
+  font-family: inherit;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.coupon-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.12);
+}
+
+.coupon-apply-btn {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: none;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.coupon-apply-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.coupon-apply-btn:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.coupon-status-msg {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+.coupon-status-msg.success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.coupon-status-msg.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* ── Transactions History ─────────────────────── */
+.wallet-transactions-section {
+  background-color: var(--surface);
+  border-radius: 20px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.wallet-transactions-header {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wallet-transactions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wallet-tx-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-radius: 14px;
+  background-color: var(--input-bg);
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease;
+}
+
+.wallet-tx-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.wallet-tx-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wallet-tx-icon.credit {
+  background: #dcfce7;
+  color: #1d4ed8;
+}
+
+.wallet-tx-icon.debit {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.wallet-tx-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wallet-tx-description {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wallet-tx-meta {
+  font-size: 0.72rem;
+  color: var(--text-light);
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.wallet-tx-ref {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallet-tx-amount {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+.wallet-tx-amount.credit {
+  color: #1d4ed8;
+}
+
+.wallet-tx-amount.debit {
+  color: #dc2626;
+}
+
+.wallet-empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-light);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.wallet-loading-state {
+  text-align: center;
+  padding: 30px;
+  color: var(--text-light);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.spin-animation {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,296 @@
+/* ═══════════════════════════════════════════════
+   TopUp / RITZ Screen — Professional UI
+   ═══════════════════════════════════════════════ */
+
+.topup-page {
+  min-height: 100vh;
+  background-color: var(--bg);
+}
+
+.topup-page main {
+  padding: 16px 20px 80px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .topup-page main {
+    padding: 24px 32px 110px;
+  }
+}
+
+/* ── Back Navigation ─────────────────────────── */
+.topup-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-mid);
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.2s;
+  font-family: inherit;
+}
+
+.topup-back-btn:hover {
+  color: var(--text-dark);
+}
+
+/* ── Hero Balance Card ───────────────────────── */
+.topup-balance-card {
+  background: linear-gradient(135deg, #0b132b 0%, #1c2541 55%, #3a0ca3 100%);
+  color: #ffffff;
+  padding: 24px 20px;
+  border-radius: 22px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 28px -6px rgba(11, 19, 43, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.topup-balance-card::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(114, 9, 183, 0.3) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+
+.topup-balance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.balance-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.refresh-balance-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.refresh-balance-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.refresh-balance-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.balance-amount {
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.balance-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 500;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Seamless Info Card ──────────────────────── */
+.topup-info-box {
+  background-color: var(--surface);
+  border-radius: 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  align-items: flex-start;
+}
+
+.topup-info-box .info-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topup-info-box .info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.topup-info-box .info-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.topup-info-box .info-desc {
+  font-size: 0.78rem;
+  color: var(--text-mid);
+  line-height: 1.45;
+}
+
+/* ── Popular Amounts Section ─────────────────── */
+.topup-presets-card {
+  background-color: var(--surface);
+  border-radius: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.presets-label {
+  font-size: 0.82rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-mid);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.presets-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.preset-chip {
+  padding: 12px 6px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background-color: var(--input-bg);
+  color: var(--text-dark);
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: center;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preset-chip:hover {
+  border-color: var(--primary);
+  background-color: var(--primary-light);
+  transform: translateY(-1px);
+}
+
+.preset-chip:active {
+  transform: scale(0.96);
+}
+
+/* ── Primary Action Buttons ──────────────────── */
+.topup-primary-action {
+  width: 100%;
+  height: 50px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: var(--shadow-pill);
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.topup-primary-action:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-pill);
+}
+
+.topup-primary-action:active {
+  transform: scale(0.98);
+}
+
+.topup-verify-action {
+  width: 100%;
+  height: 44px;
+  margin-top: 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text-dark);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.topup-verify-action:hover {
+  background: var(--input-bg);
+  border-color: var(--primary);
+}
+
+.topup-verify-action:active {
+  transform: scale(0.98);
+}
+
+/* ── Trust Footer ────────────────────────────── */
+.topup-security-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+  font-size: 0.75rem;
+  color: var(--text-light);
+  font-weight: 600;
+}

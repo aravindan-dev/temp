@@ -1,0 +1,371 @@
+/* Native menu buttons retain the full-row layout. */
+.profile-menu .menu-item { width: 100%; text-align: left; }
+.account-error-slot { display: contents; }
+
+.pin-progress,
+.profile-save-mark,
+.theme-toggle-track,
+.mobile-progress-label,
+.mobile-digit-progress { display: none; }
+
+@media (max-width: 767px) {
+  /* The shell already reserves the nav and bottom safe area. */
+  :is(.profile-page, .preferences-page) > main.safe-area-bottom {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 0 !important;
+  }
+
+  :is(.profile-page, .preferences-page) > main > * { flex-shrink: 0; }
+
+  .container:is(.profile-page, .login-page, .change-pin-page) { min-height: 100dvh; }
+
+  .profile-page .profile-avatar-wrapper { position: relative; }
+  .profile-page .profile-info { min-width: 0; }
+  .profile-page .profile-name-row { padding-right: 50px; overflow-wrap: anywhere; }
+  .profile-page .user-name { font-size: 1.1rem; }
+  .profile-page .edit-btn, .profile-page .close-btn { min-height: 44px; min-width: 44px; }
+  .profile-page .logout-button { color: #be123c; }
+  .profile-page .membership-tag.guest { color: #9a3412; }
+  [data-theme="dark"] .profile-page .logout-button { color: var(--red); }
+  [data-theme="dark"] :is(.profile-page .btn-save, .change-pin-page .primary-button, .login-page .login-button) {
+    background-color: #be123c;
+  }
+  .profile-page .modal-overlay { z-index: 11000; }
+  .profile-page .modal-container, .login-page .suspension-modal {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Reserve a line for validation so the focused field and save action stay put. */
+  .profile-page .modal-header { padding-block: 16px 8px; margin: 0; }
+  .profile-page .modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-block: 12px;
+  }
+  .profile-page .modal-body .form-group { margin: 0; }
+  .account-error-slot {
+    display: grid;
+    align-items: center;
+    min-height: 36px;
+  }
+  .profile-page .account-error-slot { order: 1; }
+  .account-error-slot .error-message {
+    margin: 0;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .profile-save-mark {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    right: -2px;
+    bottom: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    color: white;
+    background: #15803d;
+  }
+
+  .preferences-page .theme-desktop-state { display: none !important; }
+  .preferences-page .preference-item > div > svg { flex-shrink: 0; }
+  .preferences-page .preference-item > div:last-child { flex-shrink: 0; }
+  .preferences-page .preference-item { gap: 6px; }
+  .preferences-page :is(.back-button, .icon-button, .nav-item) { transition-property: transform, scale; }
+
+  .theme-toggle-track {
+    display: block;
+    width: 46px;
+    padding: 3px;
+    border-radius: 24px;
+    background: var(--text-mid);
+  }
+
+  .theme-toggle-track::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+  }
+
+  [aria-checked="true"] .theme-toggle-track { background: var(--primary); }
+  [aria-checked="true"] .theme-toggle-track::before { transform: translateX(20px); }
+
+  .profile-page .app-version,
+  .preferences-page .preference-description { color: var(--text-mid) !important; }
+
+  .mobile-progress-label { display: inline; margin-right: 3px; }
+  .guest-continue-label { display: inline-flex; align-items: center; gap: 8px; }
+  .login-page .login-form .form-group { margin: 0; }
+  .login-page .login-form input { min-width: 0; font-size: 16px; }
+  .login-page .login-form .back-to-mobile { margin-top: 0; min-height: 44px; }
+  .login-page :is(.google-login-btn, .guest-login-btn, .login-button):hover:not(:disabled) {
+    transform: none;
+  }
+  :is(.login-page, .profile-page, .change-pin-page) button[aria-busy="true"] { opacity: 1; }
+  .login-page .login-button:disabled .guest-continue-label svg { transform: translateX(-4px); }
+
+  .mobile-digit-progress {
+    display: block;
+    position: absolute;
+    bottom: 5px;
+    inset-inline: 16px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--accent);
+    transform-origin: left;
+    pointer-events: none;
+  }
+
+  .change-pin-page .change-pin-content { align-items: flex-start; }
+  .change-pin-page .change-pin-card { min-width: 0; padding: 24px 18px; position: relative; }
+  .change-pin-page .back-link {
+    position: absolute;
+    inset: 10px 14px auto auto;
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+  .change-pin-page .pin-form { gap: 12px; }
+  .change-pin-page .pin-form .primary-button { margin-top: 0; }
+  .change-pin-page .step-desc { margin-bottom: 22px; }
+  .change-pin-page .form-group { margin: 0; }
+  .change-pin-page .step-indicator { color: var(--text-mid); }
+  .change-pin-page .pin-form input {
+    min-width: 0;
+    background: var(--surface-secondary);
+    border-color: var(--border);
+  }
+  .change-pin-page input::placeholder { letter-spacing: normal; font-size: 14px; }
+
+  .pin-progress {
+    display: grid;
+    position: absolute;
+    bottom: 6px;
+    inset-inline: 16px;
+    gap: 4px;
+    grid-template-columns: repeat(6, 1fr);
+    pointer-events: none;
+  }
+
+  .pin-progress span { height: 3px; border-radius: 3px; background: var(--border); }
+  .pin-progress span::before {
+    content: '';
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .pin-progress span[data-filled="true"]::before { transform: scaleX(1); }
+
+  :is(.login-page, .profile-page, .change-pin-page) .input-wrapper input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+    background: var(--surface);
+  }
+
+  :is(.login-page, .profile-page, .change-pin-page) .error-message {
+    background: var(--red-light);
+    color: var(--red);
+  }
+  [data-theme="light"] :is(.login-page, .profile-page, .change-pin-page) .error-message { color: #b91c1c; }
+  [data-theme="dark"] .profile-page .membership-tag.regular { color: #93c5fd; }
+  [data-theme="dark"] .profile-page .membership-tag.guest { color: #fdba74; }
+}
+
+@media (max-width: 380px) {
+  .profile-page .profile-card { gap: 12px; padding: 16px 12px; }
+  .profile-page .profile-avatar { width: 48px; height: 48px; font-size: 18px; }
+  .profile-page .edit-btn { right: 10px; top: 10px; }
+}
+
+/* Keep the complete account visible on short phones where it fits. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .profile-page .profile-content { padding-top: 0; }
+  .profile-page .profile-card-section { padding-block: 10px; }
+  .profile-page .profile-card { padding-block: 12px; }
+  .profile-page .profile-name-row { gap: 4px; }
+  .profile-page .user-name { font-size: 1rem; }
+  .profile-page .profile-menu { margin-bottom: 0; }
+  .profile-page .menu-item { padding-block: 8px; }
+  .profile-page .logout-section { padding: 14px 0 0; }
+  .profile-page .logout-button { padding-block: 12px; }
+  .profile-page .app-version { margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes account-rise {
+    from { transform: translateY(8px); opacity: 0; }
+  }
+
+  @keyframes account-settle {
+    from { transform: scale(.78); opacity: 0; }
+  }
+
+  @keyframes account-slide {
+    from { transform: translateX(var(--field-offset, 7px)); opacity: .62; }
+  }
+
+  @keyframes account-sheet {
+    from { transform: translateY(14px) scale(.985); }
+  }
+
+  @keyframes account-finish {
+    to { opacity: 0; transform: scale(.91); }
+  }
+
+  @keyframes account-rule {
+    from { transform: scaleX(0); }
+  }
+
+  @keyframes account-dim {
+    from { opacity: 0; }
+  }
+
+  @keyframes account-turn {
+    from { opacity: 0; transform: rotate(-45deg) scale(.68); }
+  }
+
+  @keyframes account-alert {
+    0% { opacity: 0; transform: translateX(-4px); }
+    38% { transform: translateX(3px); }
+    70% { transform: translateX(-1px); }
+  }
+
+  @keyframes account-busy {
+    from { transform: translateX(-110%); }
+    to { transform: translateX(315%); }
+  }
+
+  /* Sign-in changes only replay the selected step and its controls. */
+  .login-page .guest-continue-label svg { transition: transform 260ms var(--ease-spring); }
+  .login-page .mobile-digit-progress { transition: transform 185ms var(--ease-out); }
+  .login-page .sign-in-progress { display: inline-block; animation: account-rise 180ms var(--ease-out); }
+  .login-page .suspension-icon { animation: account-turn 300ms var(--ease-spring) 60ms backwards; }
+
+  /* Profile controls respond immediately while preserving row targets. */
+  .profile-page .profile-avatar { animation: account-settle 280ms var(--ease-spring); }
+  .profile-page .profile-save-mark {
+    animation: account-settle 300ms var(--ease-spring) backwards,
+               account-finish 180ms ease-in 2s forwards;
+  }
+  .profile-page :is(.menu-icon-bg svg, .menu-chevron, .logout-button svg, .close-btn svg) {
+    transition: transform 160ms var(--ease-out);
+  }
+  .profile-page .menu-item:active .menu-icon-bg svg { transform: rotate(-12deg); }
+  .profile-page .menu-item:active .menu-chevron,
+  .profile-page .logout-button:active svg { transform: translateX(4px); }
+  .profile-page .close-btn:active svg { transform: rotate(35deg); }
+
+  /* Fade only the backdrop. The sheet stays opaque and readable. */
+  .profile-page .modal-overlay, .login-page .suspension-overlay {
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .profile-page .modal-overlay::before, .login-page .suspension-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .6);
+    backdrop-filter: blur(4px);
+    animation: account-dim 150ms var(--ease-out);
+  }
+  .profile-page .modal-container, .login-page .suspension-modal {
+    position: relative;
+    animation: account-sheet 245ms var(--ease-out);
+  }
+  :is(.login-form, .pin-form) .form-group {
+    animation: account-slide 205ms var(--ease-out) backwards;
+  }
+  :is(.login-form, .pin-form) .form-group + .form-group { animation-delay: 28ms; }
+
+  :is(.login-page, .change-pin-page, .profile-page) .form-group :is(label, .input-icon) {
+    transition: color 150ms, transform 190ms var(--ease-spring);
+  }
+  :is(.login-page, .change-pin-page, .profile-page) .form-group:focus-within label {
+    transform: translateY(-2px);
+    color: var(--text-dark);
+  }
+  :is(.change-pin-page, .profile-page) .input-wrapper:focus-within .input-icon {
+    transform: scale(1.12);
+    color: var(--primary);
+  }
+  :is(.login-page, .profile-page, .change-pin-page) .error-message {
+    animation: account-alert 270ms var(--ease-out);
+  }
+  :is(.profile-page, .change-pin-page) button[aria-busy="true"] { position: relative; overflow: hidden; }
+  :is(.profile-page, .change-pin-page) button[aria-busy="true"]::after {
+    content: '';
+    position: absolute;
+    inset: auto auto 0 0;
+    width: 33%;
+    height: 3px;
+    background: var(--accent);
+    animation: account-busy 920ms ease-in-out infinite;
+  }
+
+  .change-pin-page [data-step="current"] { --field-offset: -7px; }
+  .change-pin-page [data-step="new"] .primary-button,
+  .login-page .login-form :is(.back-to-mobile, .login-button) {
+    animation: account-rise 185ms var(--ease-out) 45ms backwards;
+  }
+  .change-pin-page .step-indicator { animation: account-rise 200ms var(--ease-out); }
+  .change-pin-page .pin-progress span::before { transition: transform 160ms var(--ease-out); }
+  .change-pin-page .success-check { animation: account-settle 360ms var(--ease-spring); }
+  .change-pin-page .success-state .step-title { animation: account-rise 230ms var(--ease-out) 85ms backwards; }
+  .change-pin-page .back-link svg { transition: transform 160ms var(--ease-out); }
+  .change-pin-page .back-link:active svg { transform: translateX(-4px); }
+
+  .preferences-page .theme-toggle-track::before { transition: transform 220ms cubic-bezier(.24, 1.27, .35, 1); }
+  .preferences-page [data-changed="true"] .tone-icon { animation: account-turn 300ms var(--ease-spring); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page .loading-dots span, .login-page .suspension-modal,
+  .profile-page .modal-container, .change-pin-page .success-check { animation: none; }
+  .preferences-page .preference-item svg { transition: none !important; }
+}
+
+/* Reveal the entire new theme as one layer, including the header, footer, and nav. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme-ripple] { view-transition-name: none; }
+  :root[data-theme-ripple] .preferences-page { view-transition-name: preferences; }
+  :root[data-theme-ripple]::view-transition { pointer-events: none; }
+  :root[data-theme-ripple]::view-transition-group(preferences),
+  :root[data-theme-ripple]::view-transition-old(preferences),
+  :root[data-theme-ripple]::view-transition-new(preferences) {
+    animation: none;
+    mix-blend-mode: normal;
+    pointer-events: none;
+  }
+  :root[data-theme-ripple]::view-transition-new(preferences) {
+    animation: theme-spread 510ms cubic-bezier(.32,.05,.18,1) both;
+  }
+  /* Older browsers get a matching surface wipe behind the interactive controls. */
+  .preferences-page[data-wave] { isolation: isolate; background: #111113; }
+  .preferences-page[data-wave] > main { background: transparent; }
+  [data-theme="dark"] .preferences-page[data-wave] { background: #f6f6f8; }
+  .theme-color-wave {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--bg);
+    animation: theme-spread 510ms cubic-bezier(.32,.05,.18,1) both;
+  }
+}
+@keyframes theme-spread {
+  from { clip-path: circle(10px at var(--switch-center)); }
+  to { clip-path: circle(var(--switch-radius) at var(--switch-center)); }
+}

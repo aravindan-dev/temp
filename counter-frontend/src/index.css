@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0e3266;
+  --color-secondary: #001828;
+  --color-background: #f8fafc;
+  --font-inter: "Inter", sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 13.5px;
+  }
+
+  @media (min-width: 1024px) and (max-width: 1440px) {
+    html {
+      font-size: 13px;
+    }
+  }
+
+  @media (min-width: 1680px) {
+    html {
+      font-size: 15px;
+    }
+  }
+}
+
+/* Tillo Spinner Replacement for Counter Dashboard */
+.animate-spin {
+  animation: none !important;
+  border-color: transparent !important;
+  border-top-color: transparent !important;
+  background-image: url('./assets/tillo_spinner.gif') !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+.animate-spin * {
+  display: none !important;
+}

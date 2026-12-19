@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="6" y="6" width="52" height="52" rx="16" fill="#FFF7ED"/>
+  <path d="M32 12L47 17.8V29.5C47 39.2 40.8 46.8 32 50.5C23.2 46.8 17 39.2 17 29.5V17.8L32 12Z" fill="url(#complixCrest)" stroke="#9A3412" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 16L43 20.3V29.5C43 37 38.4 43 32 46C25.6 43 21 37 21 29.5V20.3L32 16Z" fill="#FFFFFF" fill-opacity="0.12"/>
+  <path d="M33.8 20.5L25 32.5H31.5L30 42.5L39.5 29.5H33L33.8 20.5Z" fill="#FEF08A" stroke="#FDE047" stroke-width="1.2" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="complixCrest" x1="32" y1="12" x2="32" y2="50.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,474 @@
+/* ═════════════════════════════════════════════════════════
+   ItemDetailScreen CSS — Center Hero & Meta Cards (Mockup)
+   ═════════════════════════════════════════════════════════ */
+
+.item-detail-page {
+  background-color: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.detail-header-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+
+.detail-header-overlay .app-header {
+  background-color: transparent !important;
+  border-bottom: none !important;
+}
+
+.detail-header-overlay .back-button {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dark);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Hero Image covering whole top section (Yellow + White + Red diagonal accent) ── */
+.item-hero {
+  width: 100%;
+  height: 320px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #facc15 0%, #facc15 55%, #ffffff 55%, #ffffff 82%, #e11d2e 82%, #e11d2e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.item-hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.item-hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 24, 27, 0.12) 0%,
+    rgba(24, 24, 27, 0) 35%,
+    rgba(24, 24, 27, 0.12) 100%
+  );
+  pointer-events: none;
+}
+
+.item-hero-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #fef9c3 0%, #fde047 65%, #facc15 100%);
+}
+
+.placeholder-emoji {
+  font-size: 5rem;
+}
+
+/* ── Content Card Sliding up ── */
+.item-details-content {
+  margin-top: -28px;
+  background-color: var(--surface);
+  border-radius: 32px 32px 0 0;
+  padding: 24px 20px 110px;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 -10px 30px rgba(24, 24, 27, 0.06);
+}
+
+.item-title-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.title-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-name-large {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text-dark);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.item-subtitle {
+  font-size: 13px;
+  color: var(--text-mid);
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+/* Clean Bold Red Price on Top Right (Matches Reference $8.20) */
+.item-price-pill {
+  background-color: transparent;
+  color: var(--primary);
+  padding: 2px 0;
+  border-radius: 0;
+  font-size: 22px;
+  font-weight: 900;
+  border: none;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-description-section {
+  margin: 12px 0 20px;
+}
+
+.item-long-description {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-mid);
+  font-weight: 500;
+}
+
+/* ── 3 Rounded Meta Attribute Cards (from Mockup: Rating, Delivery, Calories) ── */
+.detail-meta-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.meta-card {
+  background-color: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.meta-card-icon {
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.meta-card-val {
+  font-size: 13px;
+  font-weight: 850;
+  color: var(--text-dark);
+}
+
+.meta-card-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-light);
+  text-transform: capitalize;
+}
+
+/* ── Section Title inside detail ── */
+.detail-section-heading {
+  font-size: 14.5px;
+  font-weight: 850;
+  color: var(--text-dark);
+  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+}
+
+/* ── Size Selector Chips (Regular, Large, Extra Large from Mockup) ── */
+.size-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.size-chip {
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  background-color: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.size-chip.active {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(250, 204, 21, 0.25);
+}
+
+.size-chip .size-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.size-chip.active .size-name {
+  color: var(--text-dark);
+}
+
+.size-chip .size-price {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-mid);
+  margin-top: 2px;
+}
+
+.size-chip.active .size-price {
+  color: var(--accent-dark);
+}
+
+/* ── Add Extras / Parcel Options (Mockup checkbox list style) ── */
+.extras-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.extra-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  background-color: var(--surface);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.extra-item:hover {
+  border-color: var(--accent);
+}
+
+.extra-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.extra-checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.extra-name {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--text-dark);
+}
+
+.extra-price {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-mid);
+}
+
+/* ── Fixed Footer Action (Mockup: Stepper on left + Vibrant Green "Add to Cart" Pill) ── */
+.item-footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--surface);
+  padding: 14px 20px 24px;
+  border-top: 1px solid var(--border-light);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 100;
+}
+
+.detail-stepper {
+  display: flex;
+  align-items: center;
+  background-color: var(--surface);
+  border-radius: 999px;
+  padding: 4px 6px;
+  gap: 8px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.detail-stepper button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--text-dark);
+  border: none;
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+}
+
+.detail-stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.detail-stepper .stepper-val {
+  font-size: 14px;
+  font-weight: 850;
+  min-width: 20px;
+  text-align: center;
+  color: var(--text-dark);
+}
+
+.primary-add-cart-btn {
+  flex: 1;
+  height: 48px;
+  border-radius: 999px;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 14.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: var(--shadow-pill);
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.primary-add-cart-btn:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.primary-add-cart-btn:active {
+  transform: scale(0.98);
+}
+
+.primary-add-cart-btn:disabled {
+  background-color: #9ca3af;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── Mobile Responsive Refinements ── */
+@media (max-width: 480px) {
+  .item-hero {
+    height: 240px;
+  }
+
+  .item-detail-content {
+    padding: 16px 14px 110px;
+  }
+
+  .detail-name {
+    font-size: 1.25rem;
+  }
+
+  .detail-price {
+    font-size: 1.25rem;
+  }
+
+  .item-footer {
+    padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
+  }
+
+  .detail-stepper {
+    padding: 3px;
+    gap: 4px;
+    border-radius: 14px;
+  }
+
+  .detail-stepper button {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  .detail-stepper .stepper-val {
+    font-size: 13px;
+    min-width: 16px;
+  }
+
+  .primary-add-cart-btn {
+    height: 44px;
+    font-size: 13px;
+    border-radius: 20px;
+    gap: 6px;
+  }
+}
+
+@media (min-width: 768px) {
+  .item-detail-page {
+    overflow: visible;
+  }
+
+  .item-detail-page .detail-header-overlay {
+    display: none;
+  }
+
+  .item-detail-page main {
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 32px 24px !important;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .item-hero {
+    height: 440px;
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  .item-details-content {
+    margin-top: 0;
+    border-radius: 28px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .item-footer {
+    position: static;
+    transform: none;
+    max-width: 1080px;
+    width: calc(50% - 16px);
+    margin: 0 32px 48px auto;
+    border-radius: 24px;
+    padding: 18px 24px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+}

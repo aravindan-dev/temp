@@ -1,0 +1,79 @@
+.overview { display:grid; gap:20px; grid-template-columns:minmax(0,1fr); font-variant-numeric:tabular-nums }
+.overview-head,.overview-head>div,.overview-line,.overview-switch,.overview-controls>button,.overview-controls label,.overview-dates,.overview-metrics .admin-panel>div,.overview-product,.overview .admin-panel>a,.overview-line a { display:flex; align-items:center; gap:10px }
+.overview-head,.overview-line { justify-content:space-between; flex-wrap:wrap }
+.overview-head>div { flex-wrap:wrap; gap:14px }
+.overview-head .overview-controls { gap:8px }
+.overview-switch { background:#e9edf4; border-radius:10px; gap:2px; padding:3px }
+.overview-switch button { font-size:12px; font-weight:600; height:30px; padding:0 13px; border-radius:8px; color:#4d617c }
+.overview-switch [aria-pressed=true] { color:var(--blue); background:white; box-shadow:0 1px 4px #18213915 }
+.overview-controls>button,.overview-controls label,.overview-dates input { background:white; padding:0 12px; border-radius:10px; height:41px; border:1px solid #dce3ec; font-weight:600; font-size:13px }
+.overview-controls select { outline-offset:1px; height:100% }
+.overview-dates { flex-wrap:wrap }
+.overview-dates label { display:flex; align-items:center; gap:8px; font-size:13px }
+.overview-metrics,.overview-columns { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px }
+.overview .admin-panel { padding:clamp(16px,1.55vw,26px); min-width:0 }
+.overview-metrics .admin-panel { position:relative; overflow:hidden }
+.overview-metrics .admin-panel:first-child { background:#123f84; color:#fff; border-color:transparent }
+.overview-metrics .admin-panel:first-child:after { position:absolute; content:""; width:156px; height:156px; border:1px solid #ffffff29; right:-54px; bottom:-92px; border-radius:48% 52% 65% 35%; box-shadow:0 0 0 10px #123f84,0 0 0 11px #ffffff22,0 0 0 22px #123f84,0 0 0 23px #ffffff26,0 0 0 35px #123f84,0 0 0 36px #ffffff20; pointer-events:none }
+.overview-metrics .admin-panel>* { position:relative; z-index:1 }
+.overview-metrics .admin-panel>div { font-weight:600; font-size:14px }
+.overview-metrics span { display:grid; place-items:center; background:#ffffff26; border-radius:11px; width:34px; height:34px }
+.overview-metrics .admin-panel:nth-child(2) span { color:#2165ce; background:#eaf2ff }
+.overview-metrics .admin-panel:nth-child(3) span { color:#087661; background:#def7ef }
+.overview-metrics .admin-panel:nth-child(4) span { color:#b15114; background:#fff0db }
+.overview-metrics strong { display:block; margin:12px 0 3px; line-height:1.15; font-size:clamp(24px,2.25vw,36px); letter-spacing:-.045em; font-weight:710; overflow-wrap:anywhere }
+.overview small,.overview p { color:var(--muted); font-size:12px; display:block; line-height:1.5 }
+.overview-metrics .admin-panel:first-child small { color:#d6e8ff }
+.overview-columns { grid-template-columns:minmax(0,1.9fr) minmax(275px,1fr) }
+.overview h2 { font-size:17px; letter-spacing:-.035em; font-weight:680 }
+.overview-chart>p { margin-top:6px }
+.overview-plot,.overview-zero { height:238px; margin:18px 0 0 -8px }
+.overview-zero { display:grid; place-items:center; color:var(--muted) }
+.overview-bars { display:grid; gap:24px; margin-top:30px }
+.overview-meter { background:#eff3fa; border-radius:8px; overflow:hidden; margin:10px 0 6px }
+.overview-meter i { display:block; height:9px; background:#2872e5; transform-origin:left }
+.overview-bars>div:nth-child(2) i { background:#068776 }
+.overview-product { padding:11px 0; border-bottom:1px solid #ebeff3; gap:12px; font-size:13px }
+.overview-product>span { width:42px; height:42px; border-radius:11px; overflow:hidden; background:#f1f5fa; display:grid; place-items:center; color:#567; flex:none }
+.overview-product img { width:100%; height:100%; object-fit:cover }
+.overview-product b { overflow-wrap:anywhere; font-weight:640 }
+.overview-product strong { margin-left:auto; font-size:15px }
+.overview-ranking>.overview-line { margin-bottom:8px }
+.overview .admin-panel>a,.overview-line a,.overview-info button { font-weight:650; font-size:13px; color:var(--blue); gap:5px }
+.overview .admin-panel>a { margin-top:18px }
+.overview-stalls .overview-line { margin-bottom:16px }
+.overview-stalls td:first-child { font-weight:650 }
+.overview-info summary { font-weight:600 }
+.overview-info p,.overview-stalls p,.overview-ranking p { margin-top:14px }
+.overview-loading .admin-panel { height:150px; opacity:.5 }
+@media(max-width:900px) {
+  .overview-columns { grid-template-columns:minmax(0,1fr) }
+  .overview-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+}
+@media(max-width:650px) {
+  .overview,.overview-columns { gap:14px }
+  .overview-head>div { width:100%; justify-content:space-between; gap:9px }
+  .overview-head h1 { font-size:21px }
+  .overview-controls label { flex:1; justify-content:center; padding-inline:6px }
+  .overview-controls select { font-size:13px }
+  .overview-switch button { padding:0 8px; font-size:11px }
+  .overview-metrics .admin-panel { padding:14px }
+  .overview-metrics .admin-panel>div { font-size:12px; gap:6px }
+  .overview-metrics span { width:27px; height:27px; border-radius:8px }
+  .overview-metrics svg { width:16px }
+  .overview-metrics small { font-size:11px }
+  .overview-plot { height:196px }
+  .overview h2 { font-size:16px }
+}
+@media(prefers-reduced-motion:no-preference) {
+ .overview-metrics>.admin-panel,.overview-chart,.overview-ranking,.overview-product,.overview-dates,.overview-switch [aria-pressed=true],.overview-info[open] p { animation:desk-enter .32s ease-out backwards }
+ .overview-metrics .admin-panel:nth-child(2),.overview-product:nth-child(3) { animation-delay:45ms }
+ .overview-metrics .admin-panel:nth-child(3),.overview-product:nth-child(4) { animation-delay:80ms }
+ .overview-metrics .admin-panel:nth-child(4),.overview-product:nth-child(5) { animation-delay:115ms }
+ .overview-metrics strong { animation:desk-enter .38s ease-out 90ms backwards }
+ .overview-meter i { animation:overview-bar .52s ease-out }
+ .overview-refresh { animation:overview-sync 1s linear infinite }
+ .overview-loading .admin-panel { animation:desk-fade .6s ease-in-out alternate infinite }
+}
+@keyframes overview-bar { from { transform:scaleX(0) } }
+@keyframes overview-sync { to { rotate:360deg } }

@@ -1,0 +1,352 @@
+/* ═════════════════════════════════════════════════════════════════════
+   HomeTopNav CSS — Attached Swiggy-Style Tabs in Tillo Brand Green
+   ═════════════════════════════════════════════════════════════════════ */
+
+.swiggy-top-container {
+  background: #18181b;
+  color: #ffffff;
+  position: relative;
+  z-index: 90;
+  user-select: none;
+}
+
+/* ── Top Header Row (Sticky at Top: Logo on Left, Actions on Right) ── */
+.swiggy-header-row {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #18181b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 6px;
+  gap: 12px;
+  transition: box-shadow 0.25s ease, border-bottom 0.25s ease;
+}
+
+@media (min-width: 768px) {
+  .swiggy-header-row {
+    padding: 12px 32px 8px;
+  }
+}
+
+.swiggy-header-row.is-scrolled {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.swiggy-logo-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.swiggy-top-logo {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+  filter: brightness(1.15);
+  transition: transform 0.2s ease;
+}
+
+.swiggy-logo-container:active .swiggy-top-logo {
+  transform: scale(0.95);
+}
+
+.swiggy-collapsed-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #facc15;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  animation: fadeInPill 0.25s ease-out;
+}
+
+@keyframes fadeInPill {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ── Right Actions ── */
+.swiggy-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.swiggy-wallet-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 5px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.swiggy-wallet-badge:active {
+  transform: scale(0.94);
+}
+
+.swiggy-wallet-coin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: #78350f;
+  font-weight: 900;
+  font-size: 10.5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.swiggy-wallet-bal {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.swiggy-cart-btn {
+  position: relative;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.swiggy-cart-btn:active {
+  transform: scale(0.92);
+}
+
+.swiggy-cart-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: #facc15;
+  color: #18181b;
+  font-size: 10px;
+  font-weight: 900;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #18181b;
+}
+
+.swiggy-avatar-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.swiggy-avatar-btn:active {
+  transform: scale(0.92);
+}
+
+/* ── Top Tabs Row (Bound to Page Flow with Progressive Blend & Reshape) ── */
+.swiggy-tabs-wrapper {
+  width: 100%;
+  position: relative;
+  padding-top: 4px;
+  background: #141417;
+  z-index: 10;
+  transform-origin: top center;
+  will-change: transform, opacity;
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+}
+
+.swiggy-tabs-scroll {
+  display: flex;
+  align-items: flex-end;
+  gap: 0; /* ATTACHED TOGETHER IN SOLID RIBBON — ZERO GAP */
+  padding: 0 10px 0 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+.swiggy-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Base Tab Item ── */
+.swiggy-tab-item {
+  flex: 0 0 82px;
+  width: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  box-sizing: border-box;
+  padding: 6px 2px 6px;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Inactive Tab: Attached Deep Charcoal Ribbon Cards ── */
+.swiggy-tab-item.inactive {
+  height: 74px;
+  border-radius: 14px 14px 0 0;
+  background: #202025;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: none;
+  border-bottom: none;
+  z-index: 1;
+  transition: background 0.15s ease;
+}
+
+.swiggy-tab-item.inactive.first-tab {
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.swiggy-tab-item.inactive:hover {
+  background: #2a2a30;
+}
+
+.swiggy-tab-item.inactive:active {
+  transform: scale(0.97);
+}
+
+/* ── Active Tab: Elevated Vibrant Red with Flared Bell Curve ── */
+.swiggy-tab-item.active {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 82px;
+  background: linear-gradient(180deg, #e11d2e 0%, #c81424 45%, #991b1b 100%);
+  border-radius: 16px 16px 0 0;
+  border-top: 1.5px solid rgba(250, 204, 21, 0.65);
+  border-left: 1px solid rgba(250, 204, 21, 0.25);
+  border-right: none;
+  border-bottom: none;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.45);
+  z-index: 10;
+  overflow: visible;
+}
+
+/* Bell curve flare positioning */
+.active-tab-right-flare {
+  position: absolute;
+  right: -24px;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 11;
+}
+
+.active-tab-left-flare {
+  position: absolute;
+  left: -24px;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* Radiant glow behind active icon */
+.swiggy-tab-glow {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(250, 204, 21, 0.35) 0%, rgba(153, 27, 27, 0) 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Tab Icon Wrapper */
+.swiggy-tab-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  z-index: 2;
+}
+
+/* Tab 3D Icon SVG */
+.tab-3d-icon {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.swiggy-tab-item:hover .tab-3d-icon {
+  transform: scale(1.06);
+}
+
+/* Overlay Pill Badges */
+.swiggy-tab-badge {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #ffffff;
+  padding: 1.5px 6.5px;
+  border-radius: 10px;
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  z-index: 3;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* Tab Labels */
+.swiggy-tab-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 78px;
+  margin-top: 5px;
+  text-align: center;
+  letter-spacing: -0.01em;
+  transition: color 0.15s ease;
+  z-index: 2;
+}
+
+.swiggy-tab-item.active .swiggy-tab-label {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  margin-top: 3px;
+}

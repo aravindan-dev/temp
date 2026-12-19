@@ -1,0 +1,481 @@
+/* Compact unified smooth-pill launcher bar */
+.campus-apps-compact-bar {
+  position: relative;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 16px 6px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.campus-app-svg-img {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.compact-bar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.compact-active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text-dark);
+  white-space: nowrap;
+}
+
+.compact-active-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+.compact-canteen-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-dark);
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.compact-canteen-back:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.compact-current-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.compact-current-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-theme='dark'] .compact-current-app {
+  color: var(--accent);
+}
+
+.compact-sep {
+  color: var(--text-light);
+}
+
+/* Anchored button + quarter-circle white dial shelf */
+.other-apps-anchor {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.other-apps-bloom-trigger {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  min-height: 36px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  border: 1.5px solid var(--border);
+  color: var(--text-dark);
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.24s cubic-bezier(0.32, 1.48, 0.56, 1),
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.other-apps-bloom-trigger:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: var(--shadow);
+}
+
+.other-apps-bloom-trigger:active {
+  transform: scale(0.95);
+}
+
+.other-apps-bloom-trigger.is-expanded {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.trigger-mini-orbs {
+  display: grid;
+  grid-template-columns: repeat(2, 6px);
+  gap: 3px;
+}
+
+.trigger-mini-orbs span {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+}
+
+.trigger-label {
+  letter-spacing: -0.01em;
+}
+
+.trigger-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dark);
+  font-size: 10.5px;
+  font-weight: 850;
+}
+
+.trigger-chevron {
+  color: var(--text-mid);
+  transition: transform 0.22s ease;
+}
+
+/* ── Quarter-Circle White Rotary Dial Sector growing out from Other Apps corner ── */
+.rotary-dial-quadrant {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  z-index: 8;
+  background: #ffffff;
+  border-bottom-left-radius: 100%;
+  border-top-right-radius: 24px;
+  border-left: 1.5px solid var(--border);
+  border-bottom: 1.5px solid var(--border);
+  border-top: 1px solid var(--border-light);
+  border-right: 1px solid var(--border-light);
+  box-shadow:
+    -12px 16px 38px rgba(17, 17, 17, 0.14),
+    -4px 6px 14px rgba(17, 17, 17, 0.06);
+  overflow: hidden;
+  transform-origin: top right;
+  touch-action: none;
+  user-select: none;
+}
+
+[data-theme='dark'] .rotary-dial-quadrant {
+  background: var(--surface);
+  box-shadow: -12px 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+/* Stage 1 (0ms -> 260ms): Clean White Quarter-Circle BG expands smoothly from button corner */
+.rotary-dial-quadrant.is-open {
+  animation: quadrantGrowOut 270ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+.rotary-dial-quadrant.is-closing {
+  animation: quadrantShrinkIn 240ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes quadrantGrowOut {
+  0% {
+    opacity: 0;
+    transform: scale(0.06);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes quadrantShrinkIn {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.06);
+  }
+}
+
+/* Rotary dial step controls positioned neatly under Close pill */
+.rotary-dial-controls {
+  position: absolute;
+  top: 56px;
+  right: 16px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+}
+
+.rotary-step-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dark);
+  transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.rotary-step-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.rotary-step-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.rotary-step-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.rotary-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  padding: 0 3px;
+}
+
+.rotary-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.rotary-dots span.active {
+  background: var(--primary);
+  transform: scale(1.25);
+}
+
+/* Individual circular apps positioned cleanly via GPU translate3d along the arc */
+.rotary-app-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 76px;
+  padding: 0;
+  z-index: 4;
+  will-change: transform, opacity;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1.28, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.rotary-app-spread {
+  display: block;
+  width: 100%;
+}
+
+.rotary-app-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+
+/* Stage 2 (starts at 180ms, staggered 75ms): Nodes literally grow & spread radially from the Other Apps button corner */
+.rotary-dial-quadrant.is-open .rotary-app-node.visible .rotary-app-spread {
+  animation: rotarySpreadFromButton 480ms cubic-bezier(0.22, 1.28, 0.36, 1) calc(180ms + var(--slot-idx, 0) * 75ms) backwards;
+}
+
+/* Stage 3 (+110ms per node): Name pill expands smoothly as the disc arrives */
+.rotary-dial-quadrant.is-open .rotary-app-node.visible .rotary-app-label {
+  transform-origin: top center;
+  animation: labelStretchReveal 300ms cubic-bezier(0.22, 1.28, 0.36, 1) calc(310ms + var(--slot-idx, 0) * 75ms) backwards;
+}
+
+@keyframes rotarySpreadFromButton {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--from-dx, 140px), var(--from-dy, -140px), 0) scale(0.18);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(calc(var(--from-dx, 140px) * -0.05), calc(var(--from-dy, -140px) * -0.05), 0) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes labelStretchReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scaleX(0.55) scaleY(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+}
+
+.rotary-app-node.hidden-slot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rotary-app-node.visible:hover .rotary-app-disc,
+.rotary-app-node.active .rotary-app-disc {
+  transform: translateY(-2px) scale(1.08);
+  border-color: var(--primary);
+  background: var(--surface-secondary);
+}
+
+.rotary-app-node.visible:active .rotary-app-disc {
+  transform: scale(0.93);
+}
+
+.rotary-app-disc {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-secondary);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, background-color 0.18s ease;
+}
+
+[data-theme='dark'] .rotary-app-disc {
+  background: var(--surface-secondary);
+}
+
+.rotary-app-label {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-dark);
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+[data-theme='dark'] .rotary-app-label {
+  background: var(--surface);
+}
+
+@media (min-width: 768px) {
+  .campus-apps-compact-bar {
+    margin: 14px var(--desk-pad, 32px) 6px;
+    padding: 8px 10px 8px 16px;
+  }
+
+  .other-apps-bloom-trigger {
+    padding: 7px 14px;
+    min-height: 38px;
+    font-size: 13px;
+  }
+
+  .rotary-dial-quadrant {
+    top: -9px;
+    right: -10px;
+  }
+
+  .rotary-app-node {
+    width: 82px;
+  }
+
+  .rotary-app-disc {
+    width: 48px;
+    height: 48px;
+  }
+
+  .rotary-app-label {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 420px) {
+  .campus-apps-compact-bar {
+    margin: 4px 16px 6px;
+    padding: 5px 6px 5px 12px;
+    gap: 6px;
+  }
+
+  .other-apps-bloom-trigger {
+    padding: 6px 10px;
+    min-height: 34px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .rotary-dial-quadrant {
+    top: -6px;
+    right: -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotary-dial-quadrant.is-open,
+  .rotary-dial-quadrant.is-closing,
+  .rotary-dial-quadrant.is-open .rotary-app-node.visible .rotary-app-spread,
+  .rotary-dial-quadrant.is-open .rotary-app-node.visible .rotary-app-label {
+    animation: none;
+  }
+
+  .rotary-app-node {
+    transition: none;
+  }
+}

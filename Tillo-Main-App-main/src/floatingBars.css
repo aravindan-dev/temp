@@ -1,0 +1,260 @@
+/* ═════════════════════════════════════════════════════════════
+   Floating cut-corner bars
+
+   The phone header, the phone tab bar and the website nav float off
+   the page edges with chamfered corners. CutFrame.tsx draws each bar's
+   glass surface, shadow and hairline; LiquidTabs.tsx draws the active
+   tab as a spring-driven liquid blob. The first time a bar appears in a
+   session it builds itself as a wireframe (motionTimeline.ts): guides
+   and corner points, the outline draws, the glass sweeps in, then the
+   controls rise. Loaded last, after every page stylesheet.
+   ═════════════════════════════════════════════════════════════ */
+
+/* ── Frame ─────────────────────────────────────────────────── */
+
+.float-bar > :not(.cut-frame, .liquid-tabs) { position: relative; z-index: 2; }
+
+.cut-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.cut-shadow,
+.cut-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.cut-shadow {
+  translate: 0 8px;
+  filter: blur(12px);
+}
+.cut-shadow rect { fill: rgb(56 36 6 / .12); }
+[data-theme='dark'] .cut-shadow rect { fill: rgb(0 0 0 / .48); }
+
+.cut-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  backdrop-filter: blur(20px) saturate(1.45);
+}
+.cut-edge {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.cut-guides { display: none; }
+.float-bar[data-building] .cut-guides { display: inline; }
+.cut-guides .guide { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 4; }
+.cut-guides .vertex { fill: var(--surface); stroke: var(--accent); stroke-width: 1.3; transform-box: fill-box; transform-origin: center; }
+.cut-guides .dimension { fill: var(--text-mid); font: 600 10px/1 ui-monospace, 'SF Mono', Consolas, monospace; letter-spacing: .04em; }
+
+/* ── Liquid tabs ───────────────────────────────────────────── */
+
+.liquid-tabs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.liquid-dock { opacity: .32; }
+.liquid-dock .liquid-body { fill: var(--accent); }
+[data-theme='dark'] .liquid-dock { opacity: .38; }
+.liquid-desk .liquid-body { fill: var(--accent-soft); fill: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
+.liquid-desk { filter: drop-shadow(0 1px 1.5px rgb(60 36 0 / .1)); }
+.liquid-mark { fill: var(--accent); }
+
+/* ── Phone: floating header and tab bar ────────────────────── */
+
+@media (max-width: 767px) {
+  /* The tab bar now floats 10px above the screen edge. The page's bottom padding,
+     the cart bar and snackbars all clear it through this variable. */
+  :root { --bottom-nav-height: calc(74px + env(safe-area-inset-bottom, 0px)); }
+
+  .container .bottom-nav.float-bar {
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-width: 480px !important;
+    margin-inline: auto;
+    height: 62px !important;
+    padding: 0 6px !important;
+    background: none;
+    border: 0;
+    box-shadow: none !important;
+  }
+  .container .bottom-nav.float-bar .nav-item { padding: 6px 0 4px; gap: 3px; }
+
+  .container .app-header.float-bar {
+    top: 8px;
+    margin: 8px 16px 6px;
+    min-height: 56px;
+    padding: 8px 10px 8px 12px;
+    background: none;
+    border: 0;
+  }
+
+  /* Home has no page header: its greeting row is the floating bar, pinned while the menu
+     scrolls beneath it. The side gutters let taps through to the content underneath. */
+  .home-page .welcome-section {
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+    margin: 8px 0 6px;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+  .home-page .greeting-row.float-bar {
+    position: relative;
+    min-height: 60px;
+    padding: 8px 8px 8px 12px;
+    pointer-events: auto;
+  }
+}
+
+/* The item page lays its header over the photo: keep it frameless there. */
+.detail-header-overlay .app-header.float-bar { margin: 0; top: 0; }
+.detail-header-overlay .app-header .cut-frame { display: none; }
+
+/* ── Website: floating nav aligned to the page frame ───────── */
+
+@media (min-width: 768px) {
+  .desktop-nav-bar {
+    top: 12px;
+    width: auto;
+    margin: 12px var(--desk-pad) 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 0;
+  }
+  [data-theme='dark'] .desktop-nav-bar { background: none; }
+
+  .desktop-nav-inner.float-bar {
+    position: relative;
+    max-width: none;
+    height: 64px;
+    padding: 0 12px 0 18px;
+    gap: 16px;
+  }
+  .desktop-nav-links { gap: 4px; }
+  .desktop-nav-link { position: relative; z-index: 1; white-space: nowrap; }
+  .desktop-nav-link:hover { background-color: color-mix(in srgb, var(--text-dark) 6%, transparent); }
+  .desktop-nav-link.active:hover { background-color: transparent; }
+  .desktop-cart-btn, .desktop-wallet-pill { white-space: nowrap; }
+
+  /* Pages without the website nav still get a floating header. */
+  .container .app-header.float-bar {
+    top: 12px;
+    margin: 12px var(--desk-pad) 8px;
+    min-height: 60px;
+    padding: 10px 16px;
+    background: none;
+    border: 0;
+  }
+
+  /* Narrower windows: drop the name, then the tab labels (still read out), then the wordmark. */
+  @media (max-width: 1100px) {
+    .desktop-user-name { display: none; }
+    .desktop-user-chip { padding: 4px; }
+  }
+  @media (max-width: 980px) {
+    .desk-link-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .desktop-nav-link { padding: 9px 13px; }
+  }
+  @media (max-width: 860px) {
+    .desktop-brand-title { display: none; }
+  }
+}
+
+/* ── Wireframe construction ────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Construction guides reach across, corner points pop in turn, the size label reads out. */
+  .float-bar[data-building] .guide-x {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cut-reach-x 560ms var(--ease-out) var(--build-delay) both,
+               cut-guide-fade 1380ms linear var(--build-delay) both;
+  }
+  .float-bar[data-building] .guide-y {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cut-reach-y 480ms var(--ease-out) calc(var(--build-delay) + 80ms) both,
+               cut-guide-fade 1300ms linear calc(var(--build-delay) + 80ms) both;
+  }
+  .float-bar[data-building] .vertex {
+    animation: cut-vertex 1240ms var(--ease-out) calc(var(--build-delay) + 120ms + var(--v) * 48ms) both;
+  }
+  .float-bar[data-building] .dimension {
+    animation: cut-guide-fade 1200ms linear calc(var(--build-delay) + 200ms) both;
+  }
+
+  /* The outline draws itself in the accent colour, then settles into the hairline. */
+  .float-bar[data-building] .cut-edge {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    animation: cut-draw 780ms cubic-bezier(.65, 0, .35, 1) calc(var(--build-delay) + 160ms) both,
+               cut-settle 420ms ease calc(var(--build-delay) + 1060ms) forwards;
+  }
+
+  /* Glass sweeps in behind the drawn outline, the shadow drops, then the controls rise. */
+  .float-bar[data-building] .cut-surface {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 250% 100%;
+    mask-size: 250% 100%;
+    animation: cut-fill 560ms cubic-bezier(.4, 0, .2, 1) calc(var(--build-delay) + 720ms) both;
+  }
+  .float-bar[data-building] .cut-shadow {
+    animation: cut-shadow 620ms var(--ease-out) calc(var(--build-delay) + 900ms) both;
+  }
+  .float-bar[data-building] > :not(.cut-frame) {
+    animation: cut-content 480ms var(--ease-spring) calc(var(--build-delay) + 960ms + var(--i, 0) * 70ms) both;
+  }
+  .float-bar[data-building] > :nth-child(3) { --i: 1; }
+  .float-bar[data-building] > :nth-child(4) { --i: 2; }
+  .float-bar[data-building] > :nth-child(5) { --i: 3; }
+}
+
+@keyframes cut-reach-x { from { scale: 0 1; } }
+@keyframes cut-reach-y { from { scale: 1 0; } }
+@keyframes cut-guide-fade {
+  0% { opacity: 0; }
+  14% { opacity: .6; }
+  72% { opacity: .6; }
+  100% { opacity: 0; }
+}
+@keyframes cut-vertex {
+  0% { opacity: 0; scale: 0; }
+  14% { opacity: 1; scale: 1.45; }
+  26% { scale: 1; }
+  78% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: .4; }
+}
+@keyframes cut-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cut-settle { to { stroke: var(--border); stroke-width: 1; } }
+@keyframes cut-fill {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+@keyframes cut-shadow { from { opacity: 0; translate: 0 0; } }
+@keyframes cut-content { from { opacity: 0; translate: 0 9px; } }

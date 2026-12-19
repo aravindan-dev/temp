@@ -1,0 +1,82 @@
+spring.application.name=backend
+server.address=0.0.0.0
+server.port=8080
+
+# ===========================================================
+# DATABASE — REQUIRED environment variables
+# Set these in your environment or a .env file.
+# ===========================================================
+spring.datasource.url=jdbc:postgresql://localhost:5432/positeasy
+spring.datasource.username=postgres
+spring.datasource.password=sidharth
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+spring.jpa.properties.hibernate.jdbc.time_zone=Asia/Kolkata
+
+# =========================================================
+# JWT — REQUIRED environment variables
+# MUST provide a secure random key (min 256-bit)
+# =========================================================
+app.jwt.secret=${JWT_SECRET:f4d9b0d81b6d6ef8c8d6f35f4fb2bb2b9e2fd6f7d20a0c4d0b6d97c9about:blank#blocked3e4f6f7a9d2b8f4a7e1c5d9f3b6a2c8e4f7d1b9c0a6e3d8f5b2c7a1e9d4f6c8b0a3e7f1}
+app.jwt.expiration-ms=86400000
+
+# ============================================================
+# Master Account — REQUIRED environment variables
+# ============================================================
+app.master.username=${MASTER_USER:admin}
+app.master.password=${MASTER_PASSWORD:admin}
+
+# File upload configuration
+spring.servlet.multipart.max-file-size=10MB
+spring.servlet.multipart.max-request-size=10MB
+
+# ============================================================
+# CORS — comma-separated list of allowed frontend origins
+# ============================================================
+app.cors.allowed-origins=${APP_CORS_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:3000}
+
+# ============================================================
+# PERFORMANCE & CONCURRENCY OPTIMIZATIONS
+# ============================================================
+# Tomcat Thread pool configuration for high concurrency
+server.tomcat.threads.max=200
+server.tomcat.threads.min-spare=20
+server.tomcat.max-connections=10000
+server.tomcat.accept-count=100
+server.tomcat.connection-timeout=20000
+
+# Hikari Database Connection Pool settings
+spring.datasource.hikari.maximum-pool-size=50
+spring.datasource.hikari.minimum-idle=10
+spring.datasource.hikari.idle-timeout=300000
+spring.datasource.hikari.max-lifetime=1200000
+spring.datasource.hikari.connection-timeout=20000
+
+# ============================================================
+# LOGGING TUNING FOR ROBUSTNESS
+# ============================================================
+# Reduce log noise from malformed request line / control character warnings
+logging.level.org.apache.coyote.http11.Http11InputBuffer=ERROR
+logging.level.org.apache.tomcat.util.http.parser.HttpParser=ERROR
+
+# ============================================================
+# RAZORPAY — REQUIRED for online payments (ordering site + wallet top-up)
+# Set via environment variables. NEVER commit live secrets to git.
+# ============================================================
+razorpay.key.id=${RAZORPAY_KEY_ID:rzp_test_TqUn1qFgmT4Fc9}
+razorpay.key.secret=${RAZORPAY_KEY_SECRET:NYIT0t3BTEhHShXXgRC757nC}
+razorpay.test.key.id=${RAZORPAY_TEST_KEY_ID:rzp_test_TqUn1qFgmT4Fc9}
+razorpay.test.key.secret=${RAZORPAY_TEST_KEY_SECRET:NYIT0t3BTEhHShXXgRC757nC}
+razorpay.live.key.id=${RAZORPAY_LIVE_KEY_ID:rzp_live_TqsjLUjcERj9ar}
+razorpay.live.key.secret=${RAZORPAY_LIVE_KEY_SECRET:YCcqHG6AIkLB1upNH3Pbcxkv}
+# Optional default mode if no DB preference exists yet (true = TEST, false = LIVE)
+razorpay.test-mode=${RAZORPAY_TEST_MODE:true}
+# Optional but strongly recommended in production (Razorpay Dashboard → Webhooks)
+razorpay.webhook.secret=${RAZORPAY_WEBHOOK_SECRET:}
+
+# Temporarily disable Ritz wallet system in favor of live Razorpay UPI
+tillo.wallet.enabled=${TILLO_WALLET_ENABLED:false}
+

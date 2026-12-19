@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="6" y="6" width="52" height="52" rx="16" fill="#ECFDF5"/>
+  <path d="M23 16C28 11.8 36 11.8 41 16" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M26.5 19.8C29.6 17.4 34.4 17.4 37.5 19.8" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="17" y="23" width="30" height="24" rx="6" fill="url(#busShell)" stroke="#047857" stroke-width="2"/>
+  <rect x="21" y="27" width="22" height="9.5" rx="2.5" fill="#ECFDF5"/>
+  <circle cx="23.5" cy="41.5" r="2.2" fill="#FDE047"/>
+  <circle cx="40.5" cy="41.5" r="2.2" fill="#FDE047"/>
+  <path d="M28.5 41.5H35.5" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M21 47.5V50.5M43 47.5V50.5" stroke="#065F46" stroke-width="3" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="busShell" x1="32" y1="23" x2="32" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,224 @@
+.success-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.success-content {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 36px) clamp(16px, 4vw, 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.success-icon-wrapper {
+  color: var(--green);
+  margin-bottom: clamp(12px, 2vh, 20px);
+  animation: scaleIn 0.5s ease-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-icon {
+  width: clamp(52px, 12vw, 72px);
+  height: clamp(52px, 12vw, 72px);
+}
+
+@keyframes scaleIn {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.success-title {
+  font-size: clamp(22px, 5vw, 26px);
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.success-order-id {
+  font-size: clamp(14px, 3.5vw, 16px);
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: clamp(16px, 3vh, 24px);
+}
+
+.qr-container {
+  background: var(--surface);
+  padding: clamp(16px, 4vw, 20px);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: clamp(20px, 3.5vh, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  width: 100%;
+  max-width: 320px;
+  box-sizing: border-box;
+}
+
+.qr-wrapper-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  max-width: 100%;
+}
+
+.qr-code {
+  width: clamp(150px, 42vw, 190px) !important;
+  height: clamp(150px, 42vw, 190px) !important;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.qr-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+  border-radius: 12px;
+}
+
+.overlay-text {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--green);
+  background: rgba(22, 163, 74, 0.15);
+  border: 1.5px solid var(--green);
+  padding: 6px 14px;
+  border-radius: 8px;
+  text-transform: uppercase;
+}
+
+.overlay-text.cancelled,
+.overlay-text.expired {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #ef4444;
+}
+
+.qr-hint {
+  font-size: clamp(11px, 2.8vw, 12.5px);
+  color: var(--text-mid);
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0;
+  padding: 0 4px;
+}
+
+.branding-section {
+  width: 100%;
+  margin-top: 10px;
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.branding-label {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.branding-partner-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.branding-partner-text {
+  font-size: clamp(12.5px, 3.2vw, 14px);
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.branding-partner-logo {
+  height: clamp(26px, 6vw, 34px);
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.success-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.success-actions button {
+  width: 100%;
+  padding: clamp(12px, 2vh, 15px);
+  border-radius: 999px;
+  font-size: clamp(14px, 3.4vw, 15.5px);
+  font-weight: 700;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.success-actions button:active {
+  transform: scale(0.98);
+}
+
+.primary-button {
+  background-color: var(--primary);
+  color: white;
+  box-shadow: var(--shadow-pill);
+}
+
+.secondary-button {
+  background-color: var(--surface);
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+}
+
+@media (max-height: 700px) {
+  .success-content {
+    padding: 16px 20px;
+  }
+  .success-icon-wrapper {
+    margin-bottom: 8px;
+  }
+  .success-order-id {
+    margin-bottom: 12px;
+  }
+  .qr-container {
+    margin-bottom: 14px;
+    padding: 12px;
+    gap: 8px;
+  }
+  .branding-section {
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+}

@@ -1,0 +1,55 @@
+.rit-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 16px 28px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-light);
+}
+
+.rit-wordmark img { display: block; width: auto; height: 106px; }
+
+@media (min-width: 768px) {
+  .profile-page .rit-footer {
+    gap: 8px;
+    padding: 28px 16px 16px;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: #9ca3af;
+  }
+  .preferences-page .rit-footer { padding-top: 24px; }
+}
+
+@media (max-width: 767px) {
+  .rit-footer {
+    flex: none;
+    margin-top: auto;
+    padding: 12px 16px;
+    gap: 4px;
+    color: var(--text-mid);
+    font-size: 9px;
+    letter-spacing: .12em;
+  }
+
+  /* The artwork occupies y=212…416 of a 1024×768 transparent canvas. */
+  .rit-wordmark {
+    width: 164px;
+    aspect-ratio: 1024 / 248;
+    overflow: hidden;
+  }
+  .rit-wordmark img {
+    width: 100%;
+    height: auto;
+    transform: translateY(-24.74%);
+  }
+  [data-theme="dark"] .rit-wordmark {
+    background: white;
+    border-radius: 8px;
+  }
+}

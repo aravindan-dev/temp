@@ -1,0 +1,563 @@
+/* ═════════════════════════════════════════════════════════
+   ItemCard CSS — Modern Card & Grid Styling from Mockup
+   ═════════════════════════════════════════════════════════ */
+
+/* ── Grid / Carousel Card (Mockup: "Popular Now" 2-col card) ── */
+.item-card-carousel {
+  background-color: var(--surface);
+  border-radius: 22px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.item-card-carousel:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--accent-border);
+}
+
+.item-card-carousel:active {
+  transform: scale(0.98);
+}
+
+/* Floating Favorite / Wishlist Heart Icon (Top Right in Mockup) */
+.card-heart-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dark);
+  z-index: 3;
+  transition: all 0.15s ease;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.card-heart-btn:hover {
+  color: #ef4444;
+  transform: scale(1.1);
+}
+
+.carousel-rating-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background-color: var(--surface);
+  backdrop-filter: blur(4px);
+  border-radius: 10px;
+  padding: 2px 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  z-index: 2;
+}
+
+.star-icon-filled {
+  color: var(--star);
+  fill: var(--star);
+}
+
+.carousel-image-container {
+  width: 100%;
+  height: 132px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--surface-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.item-card-carousel:hover .carousel-image {
+  transform: scale(1.06);
+}
+
+.carousel-placeholder {
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background-color: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.carousel-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.carousel-item-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+
+.carousel-vendor {
+  font-size: 10.5px;
+  color: var(--text-mid);
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.carousel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  gap: 6px;
+}
+
+.carousel-price {
+  font-size: 14px;
+  font-weight: 850;
+  color: var(--text-dark);
+  letter-spacing: -0.01em;
+}
+
+/* ── Green Plus Action Button (From Mockup: Vibrant Green Pill with White Plus) ── */
+.carousel-plus-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 0;
+  padding: 0 0 1px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  box-shadow: 0 4px 10px rgba(17, 17, 17, 0.22);
+  border: none;
+}
+
+.carousel-plus-btn:hover {
+  background-color: #27272a;
+  transform: scale(1.08);
+}
+
+.carousel-plus-btn:active {
+  transform: scale(0.92);
+}
+
+.carousel-qty-controls {
+  display: flex;
+  align-items: center;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 2px 4px;
+  gap: 4px;
+}
+
+.carousel-qty-controls button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 0;
+  padding: 0 0 1px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.carousel-qty {
+  font-size: 11.5px;
+  font-weight: 800;
+  min-width: 14px;
+  text-align: center;
+  color: var(--text-dark);
+}
+
+/* ── List Card Styles (Feed / Search / Recommended) ── */
+.item-card-list {
+  display: flex;
+  gap: 14px;
+  padding: 12px 14px;
+  background-color: var(--surface);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  align-items: center;
+}
+
+.item-card-list:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: var(--accent-border);
+}
+
+.item-card-list:active {
+  transform: scale(0.99);
+}
+
+@media (min-width: 768px) {
+  .items-list .item-card-list {
+    margin-bottom: 0;
+    height: 100%;
+  }
+}
+
+.list-image-container {
+  width: 82px;
+  height: 82px;
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--input-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.list-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.list-placeholder {
+  font-size: 28px;
+}
+
+.bestseller-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background-color: var(--accent);
+  color: #18181b;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.soldout-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background-color: var(--red);
+  color: #ffffff;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.list-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.list-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.list-item-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.list-rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--text-dark);
+  background-color: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+.list-vendor {
+  font-size: 11px;
+  color: var(--text-mid);
+  margin-top: 2px;
+}
+
+.list-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.list-price {
+  font-size: 15px;
+  font-weight: 850;
+  color: var(--text-dark);
+  letter-spacing: -0.01em;
+}
+
+.list-action-container {
+  display: flex;
+  align-items: center;
+}
+
+.list-add-btn {
+  background-color: var(--primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 7px 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+  box-shadow: var(--shadow-pill);
+}
+
+.list-add-btn:hover {
+  background-color: var(--primary-hover);
+  transform: scale(1.05);
+}
+
+.list-add-btn:active {
+  transform: scale(0.95);
+}
+
+.list-qty-controls {
+  display: flex;
+  align-items: center;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 2px 5px;
+  gap: 6px;
+}
+
+.list-qty-controls button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  color: var(--text-dark);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.list-qty {
+  font-size: 12px;
+  font-weight: 800;
+  min-width: 16px;
+  text-align: center;
+  color: var(--text-dark);
+}
+
+/* Out of Stock and Limit Styles */
+.out-of-stock {
+  opacity: 0.65;
+}
+
+.list-qty-controls button:disabled,
+.carousel-qty-controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.item-card-list.limit-reached {
+  border-left: 3px solid #f59e0b;
+}
+
+/* ── Mobile Responsive Card Refinements ── */
+@media (max-width: 480px) {
+  .item-card-carousel {
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .carousel-image-container {
+    height: 110px;
+    border-radius: 14px;
+    margin-bottom: 8px;
+  }
+
+  .carousel-image {
+    width: 100%;
+    height: 100%;
+  }
+
+  .carousel-item-name {
+    font-size: 12.5px;
+  }
+
+  .carousel-price {
+    font-size: 13px;
+  }
+
+  .carousel-plus-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+    border-radius: 50%;
+  }
+
+  .card-heart-btn {
+    width: 24px;
+    height: 24px;
+    top: 6px;
+    right: 6px;
+  }
+
+  .carousel-rating-badge {
+    top: 6px;
+    left: 6px;
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+
+  .item-card-list {
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 16px;
+    margin-bottom: 9px;
+  }
+
+  .list-image-container {
+    width: 68px;
+    height: 68px;
+    border-radius: 13px;
+  }
+
+  .list-item-name {
+    font-size: 13.5px;
+  }
+
+  .list-vendor {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  .list-price {
+    font-size: 13.5px;
+  }
+
+  .list-add-btn {
+    padding: 5px 12px;
+    font-size: 11.5px;
+    border-radius: 10px;
+  }
+
+  .list-qty-controls {
+    padding: 2px 3px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+
+  .list-qty-controls button {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  .list-qty {
+    font-size: 11px;
+    min-width: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .item-card-carousel {
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .carousel-image-container {
+    height: 96px;
+  }
+
+  .carousel-image {
+    width: 100%;
+    height: 100%;
+  }
+
+  .item-card-list {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .list-image-container {
+    width: 60px;
+    height: 60px;
+  }
+
+  .list-item-name {
+    font-size: 12.5px;
+  }
+}

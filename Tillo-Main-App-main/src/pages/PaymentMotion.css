@@ -1,0 +1,186 @@
+.test-payment-label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  text-align: center;
+  margin-bottom: 10px;
+}
+.payment-notice, .payment-label svg, .payment-progress { display: none; }
+.payment-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .checkout-page .checkout-desktop-notice, .checkout-page .checkout-desktop-spinner,
+  .checkout-page .checkout-bottom-spacer { display: none !important; }
+
+  /* Let the receipt scroll independently of the action and any recovery text. */
+  .checkout-page > main { min-height: 0; padding-bottom: 16px !important; }
+  .checkout-page > main > * { flex-shrink: 0; }
+  .checkout-page .checkout-footer {
+    position: relative;
+    left: auto;
+    transform: none;
+    flex: none;
+    width: 100%;
+    max-width: none;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .checkout-page .place-order-button {
+    min-height: 54px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: none;
+    transition: background-color 160ms ease-out, transform 140ms var(--ease-out);
+    font-variant-numeric: tabular-nums;
+  }
+  .payment-progress, .payment-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .payment-label svg { display: block; flex: none; color: var(--accent); }
+  .checkout-page .place-order-button[aria-busy="true"] {
+    opacity: 1;
+    background: #171815 !important;
+    cursor: progress;
+  }
+  .payment-progress {
+    width: max-content;
+    max-width: 100%;
+    gap: clamp(5px, 2.4vw, 10px);
+    white-space: nowrap;
+    font-size: clamp(13px, 4vw, 16px);
+    display: grid;
+    margin-inline: auto;
+    grid-template-columns: 40px max-content;
+    line-height: 1.3;
+    text-align: left;
+    color: #fff;
+  }
+  .payment-send, .payment-send svg, .payment-scan {
+    display: block;
+    width: 40px;
+    height: 28px;
+    color: #bef264;
+  }
+  .payment-caption, .payment-step { white-space: nowrap; font: inherit; }
+  .checkout-page .place-order-button[aria-busy=true] { padding-inline: 6px; }
+  .payment-scan { color: #77f3c6; }
+  .payment-notice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 12px;
+    color: var(--text-dark);
+    font-size: .88rem;
+    line-height: 1.4;
+    max-height: 32dvh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+  .payment-notice > div { min-width: 0; }
+  .payment-notice p { font-size: .8rem; color: var(--text-mid); margin-top: 2px; }
+  .checkout-page .order-summary-mini { padding: 0 16px; background: none; }
+  .checkout-page .order-summary-mini .summary-row { display: none; }
+  .checkout-page .tax-info { margin: 0; text-align: center; color: var(--text-mid); }
+  .checkout-page .checkout-bill-row:not(.total) { color: var(--text-mid); }
+  .checkout-page .checkout-bill-row.total { font-variant-numeric: tabular-nums; }
+  [data-theme="dark"] .checkout-page .place-order-button:not([aria-busy="true"]),
+  [data-theme="dark"] .success-page .primary-button { background: #be123c !important; }
+  .success-page .success-icon-wrapper:has(.payment-mark) { animation: none; margin-bottom: 4px; }
+  .success-page .payment-mark + .success-icon { display: none; }
+  .success-page .success-content {
+    margin-block: auto;
+    padding-top: max(8px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  .success-page .qr-hint { font-size: 13px; font-weight: 600; text-wrap: balance; }
+  .success-page .branding-label { color: var(--text-mid); }
+  [data-theme="dark"] .success-page .branding-partner-logo {
+    background: white;
+    padding: 2px 4px;
+    border-radius: 6px;
+  }
+  .checkout-page .checkout-bill-row:not(.total) span[style] { color: #107442 !important; }
+  [data-theme="dark"] .checkout-page .checkout-bill-row:not(.total) span[style] { color: #6ee7a5 !important; }
+  .checkout-page .checkout-item-sub { overflow-wrap: anywhere; }
+  .success-page .success-actions button { min-height: 46px; }
+  .success-page .success-order-id { color: var(--text-mid); font-variant-numeric: tabular-nums; }
+  .success-page .qr-code { width: min(190px, 50vw) !important; height: auto !important; aspect-ratio: 1; }
+  @media (max-height: 720px) {
+    .success-page .payment-mark { width: 108px; }
+    .success-page .qr-code { width: 148px !important; }
+    .success-page .qr-container { gap: 7px; }
+    .success-page .branding-section { padding-top: 6px; margin-top: 4px; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkout-item-card { animation: receipt-enter 260ms var(--ease-out) backwards; }
+  .checkout-item-card:nth-child(2) { animation-delay: 35ms; }
+  .checkout-item-card:nth-child(n+3) { animation-delay: 70ms; }
+  .checkout-item-thumb { animation: motion-pop 260ms var(--ease-spring) backwards; }
+  .checkout-page .checkout-item-qty { animation: receipt-enter 260ms var(--ease-out) 80ms backwards; }
+  .checkout-bill-rows { animation: receipt-enter 245ms var(--ease-out) 55ms backwards; }
+  .checkout-bill-row.total .summary-price { animation: amount-settle 260ms var(--ease-out) 105ms backwards; }
+  .checkout-page .checkout-footer { animation: pay-footer 250ms var(--ease-out); }
+  .payment-label { animation: receipt-enter 200ms var(--ease-out); }
+  .payment-label svg { transition: translate .18s var(--ease-out); }
+  .place-order-button:active .payment-label svg { translate: 4px; }
+  .payment-step { display: block; animation: payment-step-in 210ms var(--ease-out); }
+  .payment-send + .payment-caption { animation: send-caption 505ms var(--ease-out) both; }
+  /* The arrow takes off from the right and returns to cruise beside the status. */
+  .payment-send { animation: send-request 620ms linear both; }
+  .payment-send svg { animation: plane-cruise 1450ms 620ms ease-in-out infinite; }
+  .plane-trail path { animation: plane-trail 760ms linear infinite; }
+  .plane-trail path:nth-child(2) { animation-delay: -260ms; }
+  .plane-trail path:nth-child(3) { animation-delay: -510ms; }
+  .payment-scan { animation: payment-step-in 180ms var(--ease-out); }
+  .scan-line { animation: verify-scan 760ms ease-in-out alternate infinite; }
+  .payment-notice { animation: receipt-enter 220ms var(--ease-out); }
+  .payment-notice p { animation: motion-lift 210ms var(--ease-out) 70ms backwards; }
+  .success-page .success-title { animation: receipt-enter 280ms var(--ease-out) 35ms backwards; }
+  .success-page .success-order-id { animation: receipt-enter 255ms var(--ease-out) 80ms backwards; }
+  /* Keep the QR matrix still and fully opaque from the first frame. */
+  .success-page .qr-hint { animation: receipt-enter 250ms var(--ease-out) 130ms backwards; }
+  .success-page .branding-section { animation: receipt-enter 270ms var(--ease-out) 195ms backwards; }
+  .success-page .success-actions button { animation: receipt-enter 280ms var(--ease-out) 135ms backwards; }
+  .success-page .success-actions button + button { animation-delay: 175ms; }
+  .success-page .success-actions button svg { transition: translate 180ms var(--ease-out); }
+  .success-page .success-actions button:active svg { translate: 0 -2px; }
+}
+@keyframes receipt-enter { from { translate: 0 5px; opacity: .8; } }
+@keyframes amount-settle { from { scale: .96; } 62% { scale: 1.035; } }
+@keyframes payment-step-in { from { opacity: .68; translate: 0 4px; } }
+@keyframes pay-footer { from { translate: 0 6px; opacity: .87; } }
+@keyframes send-caption {
+  0%, 33% { opacity: 0; translate: -16px 0; }
+  100% { opacity: 1; translate: 0 0; }
+}
+@keyframes send-request {
+  0% { transform: translate(161px, 0) rotate(14deg) scale(.72); }
+  14% { transform: translate(156px, 2px) rotate(11deg) scale(.88); animation-timing-function: ease-in; }
+  39% { transform: translate(285px, -22px) rotate(-14deg); opacity: 1; }
+  40% { transform: translate(285px, -22px); opacity: 0; }
+  41% { transform: translate(-165px, 12px); opacity: 0; }
+  42% { transform: translate(-165px, 12px); opacity: 1; animation-timing-function: var(--ease-out); }
+  85% { transform: translate(3px, -1px) rotate(12deg); }
+  100% { transform: none; }
+}
+@keyframes plane-cruise {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(3px, -2px) rotate(7deg); }
+}
+@keyframes plane-trail {
+  0% { transform: translateX(2px); opacity: .1; }
+  30% { opacity: .95; }
+  100% { transform: translateX(-5px); opacity: .1; }
+}
+@keyframes verify-scan { from { translate: 0 -8px; } to { translate: 0 6px; } }

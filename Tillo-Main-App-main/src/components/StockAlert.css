@@ -1,0 +1,179 @@
+.cart-stock-dialog .stock-mobile { display: none; }
+
+@media (max-width: 767px) {
+  .cart-stock-dialog .stock-wide { display: none !important; }
+  .cart-stock-dialog .stock-mobile { display: inline; }
+
+  .cart-stock-alert {
+    margin-top: env(safe-area-inset-top, 0px);
+    background-color: #b42332 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .cart-stock-alert button {
+    min-width: 40px;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cart-stock-overlay {
+    padding-block: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .cart-stock-dialog {
+    --stock-warning: #b42332;
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+
+  .cart-stock-dialog > div:first-child > button {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    min-height: 40px;
+    color: var(--text-mid) !important;
+  }
+
+  .cart-stock-dialog > div:first-child {
+    margin-bottom: 8px !important;
+  }
+
+  .cart-stock-dialog > button {
+    flex: none;
+  }
+
+  @media (min-height: 540px) {
+    /* Keep the exit within reach while a long shortage list scrolls. */
+    .cart-stock-list {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      margin-bottom: 16px !important;
+    }
+    .cart-stock-item {
+      flex: none;
+    }
+  }
+
+  [data-theme='dark'] .cart-stock-dialog { --stock-warning: #fda4af; }
+  .cart-stock-heading, .cart-stock-level > span:last-child, .cart-stock-actions > div {
+    color: var(--stock-warning) !important;
+  }
+
+  .cart-stock-level {
+    color: var(--text-mid) !important;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cart-stock-actions button {
+    min-height: 44px;
+  }
+
+  .cart-stock-actions:has(> .stock-wide) {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cart-stock-actions button:last-child {
+    color: #b42332 !important;
+  }
+
+  [data-theme='dark'] .cart-stock-actions button:first-child {
+    background: var(--surface) !important;
+    color: var(--text-dark) !important;
+  }
+
+  [data-theme='dark'] .cart-stock-actions button:last-child {
+    background: var(--red-light) !important;
+    color: var(--stock-warning) !important;
+  }
+
+  [data-theme='dark'] .cart-stock-dialog > button {
+    background: var(--primary-hover) !important;
+  }
+
+  .cart-stock-dialog svg {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .cart-stock-dialog {
+    padding: 16px !important;
+  }
+  .cart-stock-item {
+    padding: 12px !important;
+  }
+  .cart-stock-actions {
+    gap: 8px !important;
+  }
+  .cart-stock-actions button {
+    padding-inline: 6px !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cart-stock-alert {
+    animation: stockAlertIn 250ms var(--ease-spring);
+  }
+
+  .cart-stock-alert > div > svg, .cart-stock-warning {
+    animation: stockMarkIn 265ms 25ms var(--ease-spring) backwards;
+  }
+
+  .cart-stock-alert button svg {
+    transition: transform 150ms var(--ease-out);
+  }
+
+  .cart-stock-alert button:active svg {
+    transform: rotate(45deg);
+  }
+
+  .cart-stock-backdrop {
+    animation: stockDim 155ms var(--ease-out);
+  }
+
+  .cart-stock-dialog {
+    transform-origin: center 60%;
+    animation: stockDialogIn 215ms var(--ease-out);
+  }
+
+  .cart-stock-item {
+    animation: stockIssueIn 195ms 15ms var(--ease-out) backwards;
+  }
+
+  .cart-stock-item:nth-child(2) { animation-delay: 35ms; }
+  .cart-stock-item:nth-child(n+3) { animation-delay: 55ms; }
+
+  .cart-stock-dialog button {
+    transition: scale 155ms var(--ease-spring);
+  }
+
+  .cart-stock-actions button:active { scale: .96; }
+
+  .cart-stock-actions button svg {
+    transition: transform 150ms var(--ease-spring);
+  }
+  .cart-stock-actions button:first-child:active svg { transform: translateY(2px); }
+  .cart-stock-actions button:last-child:active svg { transform: rotate(-12deg); }
+
+  @keyframes stockAlertIn {
+    from { opacity: .66; transform: translate(-50%, -8px); }
+  }
+  @keyframes stockMarkIn {
+    from { opacity: .4; transform: scale(.72) rotate(-12deg); }
+  }
+  @keyframes stockDim {
+    from { opacity: .7; }
+  }
+  @keyframes stockDialogIn {
+    from { transform: translateY(10px); }
+  }
+  @keyframes stockIssueIn {
+    from { opacity: .7; transform: translateY(5px); }
+  }
+}
