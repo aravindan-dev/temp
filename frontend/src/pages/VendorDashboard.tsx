@@ -25,22 +25,47 @@ import {
 
 // Removed static data
 
-const StatCard = ({ title, value, change, icon: Icon, color, delay }: any) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay, duration: 0.5 }}
-    className="bg-white p-6 rounded-2xl border border-[#e2e8f0] shadow-sm hover:shadow-md transition-all"
+const StatCard = ({
+  title,
+  value,
+  sub,
+  icon: Icon,
+  iconBg,
+  iconColor,
+  primary = false,
+}: {
+  title: string;
+  value: string | number;
+  sub: string;
+  icon: typeof DollarSign;
+  iconBg: string;
+  iconColor: string;
+  primary?: boolean;
+}) => (
+  <div
+    className={`admin-panel p-5 ${
+      primary ? '!bg-[#123f84] !border-transparent text-white' : ''
+    }`}
   >
-    <div className="flex items-center justify-between mb-4">
-      <div className={`p-3 rounded-xl ${color} bg-opacity-10 text-${color.split('-')[1]}-600`}>
-        <Icon size={20} />
-      </div>
-
+    <div className="flex items-center gap-2.5 text-sm font-semibold">
+      <span
+        className={`w-[34px] h-[34px] rounded-[11px] grid place-items-center shrink-0 ${
+          primary ? 'bg-white/15 text-white' : `${iconBg} ${iconColor}`
+        }`}
+      >
+        <Icon size={18} />
+      </span>
+      <span className={primary ? 'text-white' : 'text-[#152238]'}>{title}</span>
     </div>
-    <p className="text-xs font-bold text-[#64748b] uppercase tracking-wider mb-1">{title}</p>
-    <h3 className="text-xl font-black text-[#1e293b]">{value}</h3>
-  </motion.div>
+    <strong
+      className={`block mt-3 mb-0.5 text-[clamp(24px,2.25vw,34px)] leading-[1.15] tracking-[-0.045em] font-bold tabular-nums ${
+        primary ? 'text-white' : 'text-[#152238]'
+      }`}
+    >
+      {value}
+    </strong>
+    <small className={`text-xs ${primary ? 'text-[#d6e8ff]' : 'text-[#586780]'}`}>{sub}</small>
+  </div>
 );
 
 const VendorDashboard = () => {
@@ -68,14 +93,8 @@ const VendorDashboard = () => {
 
   if (isLoading || !data) {
     return (
-      <div className="h-screen flex items-center justify-center bg-slate-50/50">
-        <motion.div 
-          animate={{ scale: [1, 1.1, 1], opacity: [0.5, 1, 0.5] }}
-          transition={{ repeat: Infinity, duration: 1.5 }}
-          className="text-[#001828] font-black uppercase tracking-widest text-sm"
-        >
-          Loading purchases…
-        </motion.div>
+      <div className="py-24 flex items-center justify-center">
+        <div className="text-[#164ca2] font-semibold text-sm">Loading vendor dashboard…</div>
       </div>
     );
   }
@@ -83,105 +102,147 @@ const VendorDashboard = () => {
   const { stats, trends, topVendors } = data;
 
   return (
-    <div className="p-8 space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-[#001828] tracking-tight">Vendor Dashboard</h1>
-          <p className="text-[#64748b] text-sm font-medium">Monitoring procurement, supplier health, and order cycles.</p>
+          <h1 className="text-[clamp(22px,2vw,28px)] font-bold text-[#152238] tracking-[-0.036em]">
+            Vendor dashboard
+          </h1>
+          <p className="text-[#586780] text-[13px] mt-0.5">
+            Monitoring procurement, supplier health, and order cycles.
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-            <button className="px-4 py-2 bg-white border border-[#e2e8f0] rounded-xl text-xs font-bold text-[#1e293b] hover:bg-gray-50 flex items-center gap-2">
-                <Clock size={14} /> Last 30 Days
-            </button>
+        <div className="flex items-center gap-2">
+          <span className="px-3.5 h-10 bg-white border border-[#dce3ec] rounded-[10px] text-[13px] font-semibold text-[#152238] inline-flex items-center gap-2">
+            <Clock size={15} className="text-[#586780]" /> Last 30 Days
+          </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <StatCard title="Total Procurement" value={`₹${stats.totalProcurement.toLocaleString()}`} change={12} icon={DollarSign} color="bg-blue-500" delay={0.1} />
-        <StatCard title="Active Vendors" value={stats.activeVendors} change={5} icon={Users} color="bg-emerald-500" delay={0.2} />
-        <StatCard title="Pending POs" value={stats.pendingPOs.toString().padStart(2, '0')} change={2} icon={Package} color="bg-amber-500" delay={0.3} />
-
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <StatCard
+          title="Total procurement"
+          value={`₹${stats.totalProcurement.toLocaleString('en-IN')}`}
+          sub="All vendor bills"
+          icon={DollarSign}
+          iconBg="bg-[#eaf2ff]"
+          iconColor="text-[#2165ce]"
+          primary
+        />
+        <StatCard
+          title="Active vendors"
+          value={stats.activeVendors}
+          sub="Registered suppliers"
+          icon={Users}
+          iconBg="bg-[#def7ef]"
+          iconColor="text-[#087661]"
+        />
+        <StatCard
+          title="Pending POs"
+          value={stats.pendingPOs.toString().padStart(2, '0')}
+          sub="Awaiting fulfillment"
+          icon={Package}
+          iconBg="bg-[#fff0db]"
+          iconColor="text-[#b15114]"
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="bg-white p-6 rounded-3xl border border-[#e2e8f0] shadow-sm"
-        >
-          <div className="flex items-center justify-between mb-8">
-            <h3 className="text-lg font-bold text-[#1e293b] flex items-center gap-2">
-                <BarChart3 size={18} className="text-[#001828]" />
-                Purchase Trends
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="admin-panel p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-[17px] font-bold text-[#152238] tracking-[-0.03em] flex items-center gap-2">
+              <BarChart3 size={18} className="text-[#164ca2]" />
+              Purchase trends
             </h3>
           </div>
-          <div className="h-[300px] w-full">
+          <div className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={trends}>
+              <AreaChart data={trends} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="colorPurchases" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#001828" stopOpacity={0.1}/>
-                    <stop offset="95%" stopColor="#001828" stopOpacity={0}/>
+                  <linearGradient id="vendorSalesInk" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#347bee" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#347bee" stopOpacity={0.015} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11, fontWeight: 700}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11, fontWeight: 700}} />
-                <Tooltip />
-                <Area isAnimationActive={!reduceMotion} animationDuration={510} type="monotone" dataKey="purchases" stroke="#001828" strokeWidth={3} fillOpacity={1} fill="url(#colorPurchases)" />
+                <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#dce3ee" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#596780', fontSize: 11 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#596780', fontSize: 11 }} width={52} />
+                <Tooltip formatter={(v) => [`₹${Number(v).toLocaleString('en-IN')}`, 'Purchases']} />
+                <Area
+                  isAnimationActive={!reduceMotion}
+                  animationDuration={560}
+                  type="monotone"
+                  dataKey="purchases"
+                  stroke="#2462cc"
+                  strokeWidth={3}
+                  fillOpacity={1}
+                  fill="url(#vendorSalesInk)"
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="bg-white p-6 rounded-3xl border border-[#e2e8f0] shadow-sm"
-        >
-          <div className="flex items-center justify-between mb-8">
-            <h3 className="text-lg font-bold text-[#1e293b] flex items-center gap-2">
-                <ShoppingBag size={18} className="text-[#001828]" />
-                Orders by Volume
+        <div className="admin-panel p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-[17px] font-bold text-[#152238] tracking-[-0.03em] flex items-center gap-2">
+              <ShoppingBag size={18} className="text-[#164ca2]" />
+              Orders by volume
             </h3>
           </div>
-          <div className="h-[300px] w-full">
+          <div className="h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={trends}>
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11, fontWeight: 700}} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11, fontWeight: 700}} />
-                <Tooltip />
-                <Bar isAnimationActive={!reduceMotion} animationDuration={510} dataKey="orders" fill="#001828" radius={[4, 4, 0, 0]} />
+              <BarChart data={trends} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#dce3ee" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#596780', fontSize: 11 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#596780', fontSize: 11 }} width={36} />
+                <Tooltip formatter={(v) => [Number(v), 'Orders']} />
+                <Bar
+                  isAnimationActive={!reduceMotion}
+                  animationDuration={560}
+                  dataKey="orders"
+                  fill="#2462cc"
+                  radius={[6, 6, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-[#e2e8f0] shadow-sm p-6 overflow-hidden">
-          <h3 className="text-lg font-bold text-[#1e293b] mb-6">Top Performing Vendors</h3>
-          <div className="space-y-4">
-              {topVendors.length > 0 ? (
-                topVendors.map((v: any, i: number) => (
-                    <div key={i} className="flex items-center justify-between p-4 bg-gray-50/50 rounded-2xl hover:bg-gray-50 transition-all cursor-pointer group">
-                        <div className="flex items-center gap-4">
-                            <div className={`w-10 h-10 rounded-xl ${v.color || 'bg-indigo-100 text-indigo-600'} flex items-center justify-center font-bold text-sm`}>
-                                {v.name.charAt(0)}
-                            </div>
-                            <div>
-                                <p className="text-sm font-bold text-[#1e293b] group-hover:text-[#001828] transition-colors">{v.name}</p>
-                                <p className="text-[10px] font-bold text-[#94a3b8] uppercase tracking-wider">{v.orders} Orders this month</p>
-                            </div>
-                        </div>
-                        <div className="text-right">
-                            <p className="text-sm font-black text-[#1e293b]">₹{v.volume.toLocaleString()}</p>
-                        </div>
-                    </div>
-                ))
-              ) : (
-                <div className="text-center py-8 text-slate-400 font-medium italic">No vendor performance data available for this period.</div>
-              )}
-          </div>
+      <div className="admin-panel p-5 overflow-hidden">
+        <h3 className="text-[17px] font-bold text-[#152238] tracking-[-0.03em] mb-4">
+          Top performing vendors
+        </h3>
+        <div className="space-y-2.5">
+          {topVendors.length > 0 ? (
+            topVendors.map((v: any, i: number) => (
+              <div
+                key={i}
+                className="flex items-center justify-between p-3.5 bg-[#f8fafc] border border-[#ebeff5] rounded-xl hover:bg-[#f4f8ff] transition-colors"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-[11px] bg-[#eaf2ff] text-[#164ca2] flex items-center justify-center font-bold text-sm">
+                    {v.name.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-[#152238]">{v.name}</p>
+                    <p className="text-xs text-[#586780]">{v.orders} orders this month</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-bold text-[#152238] tabular-nums">
+                    ₹{v.volume.toLocaleString('en-IN')}
+                  </p>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="text-center py-8 text-[#586780] text-sm">
+              No vendor performance data available for this period.
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

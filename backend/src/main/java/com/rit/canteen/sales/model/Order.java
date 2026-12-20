@@ -56,6 +56,24 @@ public class Order {
     @Column(name = "cancel_requested_at")
     private LocalDateTime cancelRequestedAt;
 
+    @Column(name = "printed_terminal_id")
+    private Long printedTerminalId;
+
+    @Column(name = "printed_terminal_name")
+    private String printedTerminalName;
+
+    @Column(name = "printed_device_id")
+    private String printedDeviceId;
+
+    @Column(name = "printed_at")
+    private LocalDateTime printedAt;
+
+    @Column(name = "reprint_count", nullable = false, columnDefinition = "integer default 0")
+    private int reprintCount = 0;
+
+    @Column(name = "last_reprinted_at")
+    private LocalDateTime lastReprintedAt;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();
 
@@ -117,6 +135,24 @@ public class Order {
 
     public List<OrderItem> getItems() { return items; }
     public void setItems(List<OrderItem> items) { this.items = items; }
+
+    public Long getPrintedTerminalId() { return printedTerminalId; }
+    public void setPrintedTerminalId(Long printedTerminalId) { this.printedTerminalId = printedTerminalId; }
+
+    public String getPrintedTerminalName() { return printedTerminalName; }
+    public void setPrintedTerminalName(String printedTerminalName) { this.printedTerminalName = printedTerminalName; }
+
+    public String getPrintedDeviceId() { return printedDeviceId; }
+    public void setPrintedDeviceId(String printedDeviceId) { this.printedDeviceId = printedDeviceId; }
+
+    public LocalDateTime getPrintedAt() { return printedAt; }
+    public void setPrintedAt(LocalDateTime printedAt) { this.printedAt = printedAt; }
+
+    public int getReprintCount() { return reprintCount; }
+    public void setReprintCount(int reprintCount) { this.reprintCount = reprintCount; }
+
+    public LocalDateTime getLastReprintedAt() { return lastReprintedAt; }
+    public void setLastReprintedAt(LocalDateTime lastReprintedAt) { this.lastReprintedAt = lastReprintedAt; }
 
     public LocalDateTime getCancelRequestedAt() { return cancelRequestedAt; }
     public void setCancelRequestedAt(LocalDateTime cancelRequestedAt) { this.cancelRequestedAt = cancelRequestedAt; }

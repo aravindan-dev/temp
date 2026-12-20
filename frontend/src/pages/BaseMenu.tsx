@@ -211,13 +211,12 @@ const BaseMenu = () => {
                 <th className="px-6 py-4 text-xs font-bold text-[#64748b] uppercase tracking-wider">Description</th>
                 <th className="px-6 py-4 text-xs font-bold text-[#64748b] uppercase tracking-wider text-center">Products</th>
                 <th className="px-6 py-4 text-xs font-bold text-[#64748b] uppercase tracking-wider">Status</th>
-                <th className="px-6 py-4 text-xs font-bold text-[#64748b] uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e2e8f0]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-[#64748b]">
+                  <td colSpan={5} className="px-6 py-12 text-center text-[#64748b]">
                     <div className="flex flex-col items-center gap-3">
                       <RefreshCw className="animate-spin" size={24} />
                       <p>Loading items...</p>
@@ -226,14 +225,18 @@ const BaseMenu = () => {
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-[#64748b]">
+                  <td colSpan={5} className="px-6 py-12 text-center text-[#64748b]">
                     <p className="text-lg font-medium mb-1">No items found</p>
                     <p className="text-sm">Try adjusting your search or add a new item.</p>
                   </td>
                 </tr>
               ) : (
                 items.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50/50 transition-all group">
+                    <tr
+                      key={item.id}
+                      onClick={() => fetchAssociatedProducts(item)}
+                      className="hover:bg-slate-50/80 transition-all group cursor-pointer"
+                    >
                     <td className="px-6 py-4 text-sm font-medium text-[#64748b]">#{item.id}</td>
                     <td className="px-6 py-4">
                       <span className="text-sm font-bold text-[#1e293b]">{item.name}</span>
@@ -241,7 +244,7 @@ const BaseMenu = () => {
                     <td className="px-6 py-4 text-sm text-[#64748b] max-w-xs truncate">{item.description}</td>
                     <td className="px-6 py-4 text-center">
                       <button 
-                        onClick={() => fetchAssociatedProducts(item)}
+                        onClick={(e) => { e.stopPropagation(); fetchAssociatedProducts(item); }}
                         className="p-2 text-[#001828] bg-[#001828]/5 hover:bg-[#001828]/10 rounded-xl transition-all"
                         title="View Associated Products"
                       >
@@ -257,45 +260,6 @@ const BaseMenu = () => {
                         <div className={`w-1.5 h-1.5 rounded-full ${item.active ? 'bg-green-500' : 'bg-gray-400'}`} />
                         {item.active ? 'Active' : 'Inactive'}
                       </span>
-                    </td>
-                    <td className="px-6 py-4 text-right relative">
-                      <button 
-                        onClick={() => setOpenMenuId(openMenuId === item.id ? null : item.id)}
-                        className="p-1.5 text-[#94a3b8] hover:text-[#001828] hover:bg-[#001828]/5 rounded-lg transition-all"
-                      >
-                        <MoreVertical size={18} />
-                      </button>
-                      
-                      {openMenuId === item.id && (
-                        <div 
-                          ref={menuRef}
-                          className="absolute right-6 top-12 w-48 bg-white rounded-xl shadow-xl border border-[#e2e8f0] z-[60] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
-                        >
-                          <button 
-                            onClick={() => handleEdit(item)}
-                            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#475569] hover:bg-gray-50 hover:text-[#001828] transition-all"
-                          >
-                            <Edit2 size={16} />
-                            <span className="font-semibold">Edit Item</span>
-                          </button>
-                          <button 
-                            onClick={() => handleToggleActive(item)}
-                            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#475569] hover:bg-gray-50 hover:text-[#001828] transition-all border-t border-[#e2e8f0]/50"
-                          >
-                            {item.active ? (
-                              <>
-                                <PowerOff size={16} className="text-red-500" />
-                                <span className="font-semibold">Mark as Inactive</span>
-                              </>
-                            ) : (
-                              <>
-                                <Power size={16} className="text-green-500" />
-                                <span className="font-semibold">Mark as Active</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      )}
                     </td>
                   </tr>
                 ))
@@ -319,15 +283,43 @@ const BaseMenu = () => {
       {showProductsModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="px-8 py-6 border-b border-[#e2e8f0] flex justify-between items-center bg-gray-50/50">
+            <div className="px-6 py-4 border-b border-[#e2e8f0] flex justify-between items-center bg-white">
               <div>
-                <h2 className="text-xl font-bold text-[#1e293b]">Products for: {selectedBaseItem?.name}</h2>
-                <p className="text-xs text-[#64748b] mt-0.5">Showing all associated products in this category</p>
+                <h2 className="text-lg font-bold text-[#1e293b]">Products for: {selectedBaseItem?.name}</h2>
+                <p className="text-xs text-[#64748b] mt-0.5">{selectedBaseItem?.description || 'Associated products in this category'}</p>
               </div>
-              <button onClick={() => setShowProductsModal(false)} className="p-2 hover:bg-gray-200 rounded-full transition-all">
-                <X size={24} className="text-[#64748b]" />
+              <button onClick={() => setShowProductsModal(false)} className="p-2 hover:bg-slate-100 rounded-lg transition-all">
+                <X size={18} className="text-[#64748b]" />
               </button>
             </div>
+            {selectedBaseItem && (
+              <div className="px-6 py-2.5 border-b border-[#e2e8f0] bg-slate-50/70 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowProductsModal(false);
+                    handleEdit(selectedBaseItem);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#164ca2] text-white hover:bg-[#0f3d85]"
+                >
+                  <Edit2 size={13} /> Edit Item
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleToggleActive(selectedBaseItem);
+                    setSelectedBaseItem({ ...selectedBaseItem, active: !selectedBaseItem.active });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                >
+                  {selectedBaseItem.active ? (
+                    <><PowerOff size={13} className="text-rose-500" /> Mark as Inactive</>
+                  ) : (
+                    <><Power size={13} className="text-emerald-600" /> Mark as Active</>
+                  )}
+                </button>
+              </div>
+            )}
             
             <div className="p-8 max-h-[60vh] overflow-y-auto">
               {productsLoading ? (

@@ -17,8 +17,14 @@ import {
   LinkIcon,
   Unlink,
   Smartphone,
-  Ban
+  Ban,
+  Activity,
+  History,
+  X,
+  QrCode,
+  Clock
 } from 'lucide-react';
+import { format } from 'date-fns';
 import AddTerminalModal from '../components/AddTerminalModal.tsx';
 import PinVerificationModal from '../components/PinVerificationModal.tsx';
 import LinkDeviceModal from '../components/LinkDeviceModal.tsx';
@@ -34,6 +40,24 @@ interface Terminal {
   blocked: boolean;
   deviceId: string | null;
   pairedAt: string | null;
+  lastHeartbeatAt?: string | null;
+}
+
+interface ScanHistoryOrder {
+  id: number;
+  orderNumber: string;
+  displayOrderId: string;
+  totalAmount: number;
+  paymentMethod: string;
+  status: string;
+  printedAt?: string | null;
+  createdAt?: string;
+  user?: {
+    name?: string;
+    collegeId?: string | null;
+    mobileNumber?: string | null;
+  };
+  items?: Array<{ productName: string; quantity: number }>;
 }
 
 const Terminals = () => {
@@ -45,9 +69,13 @@ const Terminals = () => {
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedTerminal, setSelectedTerminal] = useState<Terminal | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [historyTerminal, setHistoryTerminal] = useState<Terminal | null>(null);
+  const [scanHistory, setScanHistory] = useState<ScanHistoryOrder[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
-  const fetchTerminals = async () => {
-    setLoading(true);
+  const fetchTerminals = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const response = await apiFetch('/api/terminals');
       if (response.ok) {
@@ -57,13 +85,65 @@ const Terminals = () => {
     } catch (error) {
       console.error('Failed to fetch terminals:', error);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
+    }
+  };
+
+  const openScanHistory = async (terminal: Terminal) => {
+    setHistoryTerminal(terminal);
+    setHistoryLoading(true);
+    try {
+      const res = await apiFetch(`/api/terminals/${terminal.id}/scan-history`);
+      if (res.ok) {
+        const data = await res.json();
+        setScanHistory(Array.isArray(data?.scans) ? data.scans : []);
+      } else {
+        setScanHistory([]);
+      }
+    } catch (err) {
+      console.error('Failed to load scan history:', err);
+      setScanHistory([]);
+    } finally {
+      setHistoryLoading(false);
     }
   };
 
   useEffect(() => {
     fetchTerminals();
+    const poll = setInterval(() => fetchTerminals(true), 10000);
+    const tick = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => {
+      clearInterval(poll);
+      clearInterval(tick);
+    };
   }, []);
+
+  const getHeartbeatInfo = (t: Terminal) => {
+    if (!t.paired) {
+      return { label: 'Unpaired', ago: 'Not linked', badgeCls: 'bg-slate-100 text-slate-500 border-slate-200', dotCls: 'bg-slate-300' };
+    }
+    if (t.blocked) {
+      return { label: 'Blocked', ago: 'Disabled', badgeCls: 'bg-rose-50 text-rose-700 border-rose-200', dotCls: 'bg-rose-500' };
+    }
+    if (!t.lastHeartbeatAt) {
+      return { label: 'No Heartbeat', ago: 'Waiting for ping', badgeCls: 'bg-amber-50 text-amber-700 border-amber-200', dotCls: 'bg-amber-400' };
+    }
+    const diffSec = Math.max(0, Math.floor((nowMs - Date.parse(t.lastHeartbeatAt)) / 1000));
+    const ago =
+      diffSec < 60
+        ? `${diffSec}s ago`
+        : diffSec < 3600
+        ? `${Math.floor(diffSec / 60)}m ago`
+        : `${Math.floor(diffSec / 3600)}h ago`;
+
+    if (diffSec <= 45) {
+      return { label: 'Live', ago, badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dotCls: 'bg-emerald-500 animate-pulse' };
+    }
+    if (diffSec <= 180) {
+      return { label: 'Stale', ago, badgeCls: 'bg-amber-50 text-amber-700 border-amber-200', dotCls: 'bg-amber-500' };
+    }
+    return { label: 'Offline', ago, badgeCls: 'bg-rose-50 text-rose-700 border-rose-200', dotCls: 'bg-rose-500' };
+  };
 
   const handleDelete = async (id: number) => {
     if (window.confirm('Are you sure you want to remove this terminal?')) {
@@ -292,30 +372,38 @@ const Terminals = () => {
                     </div>
                   </div>
 
-                  {/* Device ID for paired terminals */}
-                  {terminal.paired && terminal.deviceId && (
-                    <div className="flex items-center gap-2 text-xs text-gray-400 font-mono bg-gray-50 px-3 py-1.5 rounded-lg w-fit mt-4">
-                      <Smartphone size={12} />
-                      <span>{terminal.deviceId}</span>
-                    </div>
-                  )}
-
-                  <div className="pt-4 flex items-center justify-between border-t border-gray-50 mt-4">
-                    <div className="flex items-center gap-2">
-                      {terminal.paired ? (
-                        <>
-                          <div className={`w-2 h-2 rounded-full animate-pulse ${terminal.blocked ? 'bg-red-500' : 'bg-green-500'}`} />
-                          <span className={`text-[12px] font-bold uppercase tracking-wider ${terminal.blocked ? 'text-red-600' : 'text-green-600'}`}>
-                            {terminal.blocked ? 'Out of Order' : 'Paired'}
+                  {/* Live Heartbeat + Device ID */}
+                  {(() => {
+                    const hb = getHeartbeatInfo(terminal);
+                    return (
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${hb.badgeCls}`}>
+                          <span className={`w-2 h-2 rounded-full ${hb.dotCls}`} />
+                          <Activity size={11} />
+                          {hb.label} · {hb.ago}
+                        </span>
+                        {terminal.paired && terminal.deviceId && (
+                          <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 font-mono bg-gray-50 px-2.5 py-1 rounded-lg">
+                            <Smartphone size={12} />
+                            {terminal.deviceId}
                           </span>
-                        </>
-                      ) : (
-                        <>
-                          <div className="w-2 h-2 rounded-full bg-gray-300" />
-                          <span className="text-[12px] font-bold text-gray-400 uppercase tracking-wider">Unpaired</span>
-                        </>
-                      )}
-                    </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  <div className="pt-4 flex items-center justify-between gap-2 border-t border-gray-50 mt-4">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openScanHistory(terminal);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#eef4ff] text-[#164ca2] hover:bg-[#dfeaff] text-xs font-bold transition-colors"
+                    >
+                      <History size={13} />
+                      <span>QR Scan History</span>
+                    </button>
                     
                     {terminal.paired ? (
                       <div className="flex items-center gap-2 text-[#001828] font-bold text-sm">
@@ -398,6 +486,115 @@ const Terminals = () => {
         initialName={selectedTerminal?.name || ''}
         initialLocation={selectedTerminal?.location || ''}
       />
+
+      {/* Bill-Bot Live Heartbeat & QR Scan History Drawer */}
+      {historyTerminal && (
+        <div
+          className="fixed inset-0 z-[90] bg-slate-900/30 flex justify-end"
+          onClick={() => setHistoryTerminal(null)}
+        >
+          <aside
+            className="w-full max-w-[480px] bg-white h-full border-l border-slate-200 shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-base font-bold text-slate-900 truncate">{historyTerminal.name}</h2>
+                <p className="text-xs text-slate-500 truncate">
+                  {historyTerminal.location} {historyTerminal.deviceId ? `· ${historyTerminal.deviceId}` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHistoryTerminal(null)}
+                className="p-2 rounded-lg text-slate-400 hover:bg-slate-100"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#f8fafc]">
+              {(() => {
+                const hb = getHeartbeatInfo(historyTerminal);
+                return (
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <Activity size={13} className="text-[#164ca2]" /> Live Heartbeat
+                      </div>
+                      <div className="text-sm font-bold text-slate-900">
+                        {hb.label} <span className="text-xs font-medium text-slate-500">({hb.ago})</span>
+                      </div>
+                      {historyTerminal.lastHeartbeatAt && (
+                        <div className="text-[11px] text-slate-500 flex items-center gap-1">
+                          <Clock size={11} />
+                          Last ping: {format(new Date(historyTerminal.lastHeartbeatAt), 'dd MMM yyyy, hh:mm:ss a')}
+                        </div>
+                      )}
+                    </div>
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${hb.badgeCls}`}>
+                      {hb.label}
+                    </span>
+                  </div>
+                );
+              })()}
+
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <QrCode size={13} className="text-[#164ca2]" /> Scanned QR History
+                  </span>
+                  <span className="text-xs font-bold text-[#164ca2] bg-[#eef4ff] px-2.5 py-0.5 rounded-full">
+                    {scanHistory.length} scans
+                  </span>
+                </div>
+
+                {historyLoading ? (
+                  <div className="py-10 text-center text-xs text-slate-500">Loading scan history…</div>
+                ) : scanHistory.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-500">
+                    No QR codes have been scanned on this Bill-Bot yet.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-100">
+                    {scanHistory.map((scan) => (
+                      <div key={scan.id} className="py-3 flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-slate-900">#{scan.displayOrderId}</span>
+                            <span className="text-[11px] font-mono text-slate-500">{scan.orderNumber}</span>
+                          </div>
+                          <div className="text-xs text-slate-700 font-medium mt-0.5 truncate">
+                            {scan.user?.name || 'Customer'}
+                            {scan.user?.collegeId ? ` (${scan.user.collegeId})` : ''}
+                          </div>
+                          {scan.items && scan.items.length > 0 && (
+                            <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                              {scan.items.map((i) => `${i.quantity}× ${i.productName}`).join(', ')}
+                            </div>
+                          )}
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-xs font-extrabold text-slate-900 tabular-nums">
+                            ₹{Number(scan.totalAmount || 0).toFixed(2)}
+                          </div>
+                          <div className="text-[10.5px] font-semibold text-emerald-700">
+                            {scan.printedAt
+                              ? format(new Date(scan.printedAt), 'hh:mm a')
+                              : scan.createdAt
+                              ? format(new Date(scan.createdAt), 'hh:mm a')
+                              : 'Scanned'}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
 
     </div>
   );

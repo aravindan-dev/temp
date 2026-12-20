@@ -338,56 +338,61 @@ const Feedback: React.FC = () => {
               className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
             />
             <motion.div 
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="relative bg-white w-full max-w-2xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
             >
-              <div className="p-8 bg-indigo-600 text-white flex justify-between items-start">
-                <div>
-                  <h2 className="text-3xl font-black tracking-tight">{selectedItem.name}</h2>
-                  <div className="flex items-center gap-4 mt-2">
-                    <div className="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full text-xs font-bold">
-                       <Star size={14} fill="currentColor" /> {selectedItem.average.toFixed(1)}
-                    </div>
-                    <span className="text-white/60 text-xs font-bold uppercase tracking-widest">{selectedItem.count} TOTAL REVIEWS</span>
+              <div className="px-6 py-4 bg-white border-b border-slate-200 flex justify-between items-center gap-4 shrink-0">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h2 className="text-lg font-bold text-[#152238] tracking-tight truncate">{selectedItem.name}</h2>
+                    <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs font-bold">
+                      <Star size={12} fill="currentColor" /> {selectedItem.average.toFixed(1)}
+                    </span>
                   </div>
+                  <p className="text-xs font-medium text-slate-500 mt-0.5">
+                    {selectedItem.count} total reviews
+                  </p>
                 </div>
                 <button 
+                  type="button"
                   onClick={() => setSelectedItem(null)}
-                  className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                  aria-label="Close reviews"
+                  className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors shrink-0"
                 >
-                  <X size={24} />
+                  <X size={18} />
                 </button>
               </div>
 
-              <div className="p-8 overflow-y-auto flex-1 bg-slate-50/50">
-                <div className="space-y-6">
+              <div className="p-5 overflow-y-auto flex-1 bg-[#f8fafc] space-y-5">
+                <div className="space-y-4">
                   {/* Item Specific Breakdown */}
                   {itemStats && (
-                    <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
-                       <div className="flex items-center gap-3 mb-6">
-                          <div className="p-2 bg-amber-50 text-amber-500 rounded-xl">
-                             <BarChart3 size={18} />
+                    <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                       <div className="flex items-center gap-2.5 mb-4">
+                          <div className="w-8 h-8 bg-amber-50 text-amber-600 rounded-lg grid place-items-center shrink-0">
+                             <BarChart3 size={16} />
                           </div>
-                          <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Rating Breakdown</h3>
+                          <h3 className="text-sm font-bold text-[#152238]">Rating Breakdown</h3>
                        </div>
                        
-                       <div className="space-y-3">
+                       <div className="space-y-2.5">
                           {[5, 4, 3, 2, 1].map(rating => {
                              const dist = itemStats.distribution.find(d => d.rating === rating);
                              const percentage = itemStats.totalReviews > 0 ? ((dist?.count || 0) / itemStats.totalReviews) * 100 : 0;
                              return (
-                                <div key={rating} className="flex items-center gap-4">
-                                   <span className="text-xs font-bold text-slate-400 w-12">{rating} Stars</span>
+                                <div key={rating} className="flex items-center gap-3">
+                                   <span className="text-xs font-semibold text-slate-500 w-12">{rating} Stars</span>
                                    <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                                       <motion.div 
                                         initial={{ width: 0 }}
                                         animate={{ width: `${percentage}%` }}
-                                        className="h-full bg-amber-400"
+                                        className="h-full bg-amber-400 rounded-full"
                                       />
                                    </div>
-                                   <span className="text-xs font-black text-slate-600 w-8">{dist?.count || 0}</span>
+                                   <span className="text-xs font-bold text-slate-700 w-8 text-right tabular-nums">{dist?.count || 0}</span>
                                 </div>
                              )
                           })}
@@ -395,33 +400,34 @@ const Feedback: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="flex items-center gap-3 mt-4">
-                     <div className="p-2 bg-indigo-50 text-indigo-500 rounded-xl">
-                        <MessageSquare size={18} />
+                  <div className="flex items-center gap-2.5 pt-1">
+                     <div className="w-8 h-8 bg-[#eaf2ff] text-[#164ca2] rounded-lg grid place-items-center shrink-0">
+                        <MessageSquare size={16} />
                      </div>
-                     <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Customer Remarks</h3>
+                     <h3 className="text-sm font-bold text-[#152238]">Customer Remarks</h3>
                   </div>
 
                   {detailsLoading && itemDetails.length === 0 ? (
-                    <div className="py-20 text-center">
-                       <RefreshCw size={32} className="animate-spin mx-auto text-indigo-200 mb-4" />
-                       <p className="text-slate-400 font-bold uppercase text-xs tracking-widest">Loading reviews...</p>
+                    <div className="py-12 text-center">
+                       <RefreshCw size={26} className="animate-spin mx-auto text-[#164ca2] mb-3" />
+                       <p className="text-slate-500 font-semibold text-xs">Loading reviews...</p>
+                    </div>
+                  ) : itemDetails.length === 0 ? (
+                    <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-xs font-medium">
+                      No written remarks for {selectedItem.name} yet.
                     </div>
                   ) : itemDetails.map((detail, idx) => (
-                    <div key={idx} className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-                      <div className="flex justify-between items-start mb-4">
-                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-slate-50 rounded-xl text-slate-400">
-                               <Clock size={16} />
-                            </div>
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{format(new Date(detail.date), 'dd MMM yyyy, hh:mm a')}</span>
+                    <div key={idx} className="bg-white p-4 rounded-2xl border border-slate-200">
+                      <div className="flex justify-between items-center gap-2 mb-3">
+                         <div className="flex items-center gap-2 text-slate-500">
+                            <Clock size={14} className="text-slate-400 shrink-0" />
+                            <span className="text-xs font-medium">{format(new Date(detail.date), 'dd MMM yyyy, hh:mm a')}</span>
                          </div>
-                         {renderStars(detail.rating, 18)}
+                         {renderStars(detail.rating, 15)}
                       </div>
                       
-                      <div className="bg-slate-50/80 rounded-2xl p-5 border border-slate-100 relative">
-                        <div className="absolute -top-3 left-4 bg-white px-2 text-[8px] font-black text-indigo-400 uppercase tracking-widest border border-slate-100 rounded">REMARK</div>
-                        <p className="text-slate-700 leading-relaxed font-semibold italic text-sm">
+                      <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+                        <p className="text-slate-700 leading-relaxed font-medium text-sm">
                           "{detail.comment || 'No specific remark provided.'}"
                         </p>
                       </div>

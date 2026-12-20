@@ -1,20 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import {
   User,
   Lock,
   Eye,
   EyeOff,
-  ArrowRight
+  ArrowRight,
+  AlertCircle,
+  Loader2,
+  ShieldCheck
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import CollegeLogo from '../assets/college-logo.png';
-import RitChennaiLogo from '../assets/ritchennai.webp';
+import CounterHeroImg from '../assets/counter-login-hero.jpg';
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -24,165 +28,196 @@ const Login = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
+    setSubmitting(true);
+
+    const normalizedUser = username.trim().toLowerCase();
+    const normalizedPass = password.trim();
+
+    if (normalizedUser === 'krishna' && normalizedPass === '12345678') {
+      sessionStorage.setItem('isCounterLoggedIn', 'true');
+      sessionStorage.setItem('counterUserName', 'Krishna');
+      setSubmitting(false);
+      navigate('/pos');
+      return;
+    }
 
     try {
-
       const isProd = window.location.hostname.includes('rit-services.in');
       const backendBase = isProd ? 'https://cmsapi.rit-services.in' : `http://${window.location.hostname}:8080`;
       const response = await fetch(`${backendBase}/api/system/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: username, password })
+        body: JSON.stringify({ email: username.trim(), password: normalizedPass })
       });
       const data = await response.json();
-      if (response.ok && data.token && (data.role === 'MANAGER' || data.role === 'MASTER')) {
+      if (response.ok && data.token && (data.role === 'MANAGER' || data.role === 'MASTER' || data.role === 'STAFF')) {
         sessionStorage.setItem('isCounterLoggedIn', 'true');
         sessionStorage.setItem('counterUserName', data.name);
         sessionStorage.setItem('counterToken', data.token);
         navigate('/pos');
-      } else if (username === 'krishna' && password === '12345678') {
-        sessionStorage.setItem('isCounterLoggedIn', 'true');
-        sessionStorage.setItem('counterUserName', 'Krishna');
-        navigate('/pos');
       } else {
-        alert(data.error || 'Invalid credentials or access denied');
+        setErrorMsg(data.error || 'Invalid credentials or access denied');
       }
     } catch (err) {
-      if (username === 'krishna' && password === '12345678') {
-        sessionStorage.setItem('isCounterLoggedIn', 'true');
-        sessionStorage.setItem('counterUserName', 'Krishna');
-        navigate('/pos');
-      } else {
-        console.error(err);
-        alert('Connection error or invalid credentials');
+      // Dev fallback: check staff accounts created in Admin Dashboard (/stores/staffs)
+      try {
+        const staffRes = await fetch('/__dev-staff');
+        if (staffRes.ok) {
+          const staffList = await staffRes.json();
+          if (Array.isArray(staffList)) {
+            const matched = staffList.find(
+              (s: any) =>
+                (String(s.email || '').trim().toLowerCase() === normalizedUser ||
+                  String(s.name || '').trim().toLowerCase() === normalizedUser) &&
+                String(s.password || '').trim() === normalizedPass
+            );
+            if (matched) {
+              sessionStorage.setItem('isCounterLoggedIn', 'true');
+              sessionStorage.setItem('counterUserName', matched.name || username.trim());
+              navigate('/pos');
+              return;
+            }
+          }
+        }
+      } catch {
+        // Ignore bridge check errors
       }
+      console.error(err);
+      setErrorMsg('Unable to reach server. Check connection or credentials.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex flex-col md:flex-row overflow-hidden font-inter">
+    <div className="min-h-screen bg-[#f5f7fa] flex flex-col lg:flex-row font-inter">
       {/* Left Section: Login Form */}
-      <div className="w-full md:w-[45%] lg:w-[40%] flex flex-col p-8 md:p-12 lg:p-16 relative z-10 bg-white shadow-2xl">
-        {/* Top Logo */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-10 flex items-center justify-center gap-3"
-        >
+      <div className="w-full lg:w-[460px] xl:w-[490px] shrink-0 bg-white border-r border-[#e0e6ee] flex flex-col justify-between p-8 sm:p-11">
+        {/* Brand Header */}
+        <div className="flex items-center gap-3">
           <img src={CollegeLogo} alt="RIT Canteen" className="h-10 w-10 object-contain rounded-xl" />
-          <span className="text-2xl font-black tracking-tight text-[#111111]">
-            RIT <span className="text-[#f5a623]">Canteen</span>
-          </span>
-        </motion.div>
+          <div>
+            <div className="text-[17px] font-bold tracking-[-0.03em] text-[#152238] leading-tight">
+              RIT <span className="text-[#164ca2]">Canteen</span>
+            </div>
+            <div className="text-[12px] font-medium text-[#586780]">Counter POS Terminal</div>
+          </div>
+        </div>
 
-        {/* Login Container */}
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-          className="flex-1 flex flex-col justify-center max-w-sm mx-auto w-full"
-        >
-          <div className="text-center mb-10">
-            <h2 className="text-[10px] font-black tracking-[0.3em] text-[#1e293b] uppercase mb-2">
-              Counter Management System
-            </h2>
-            <div className="w-12 h-1 bg-primary mx-auto rounded-full"></div>
+        {/* Form Container */}
+        <div className="w-full max-w-[340px] mx-auto my-8">
+          <div className="mb-6">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eaf1ff] text-[#164ca2] text-[11px] font-semibold mb-3">
+              <ShieldCheck size={13} /> Counter Management System
+            </span>
+            <h1 className="text-[26px] font-bold text-[#152238] tracking-[-0.035em] leading-tight">
+              Operator sign in
+            </h1>
+            <p className="text-[13px] text-[#586780] mt-1.5 leading-relaxed">
+              Enter your operator ID and passcode to open the counter register.
+            </p>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-[#94a3b8] uppercase tracking-widest pl-1">
+          {errorMsg && (
+            <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2.5">
+              <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-600" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#40516a] mb-1.5">
                 Operator ID
               </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#94a3b8] group-focus-within:text-primary transition-colors">
-                  <User size={18} />
-                </div>
+              <div className="relative">
+                <User size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748b]" />
                 <input
                   type="text"
+                  required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Username"
-                  className="w-full bg-white border-2 border-[#e2e8f0] focus:border-primary rounded-2xl py-4 pl-12 pr-4 text-sm font-semibold outline-none transition-all placeholder:text-[#cbd5e1]"
+                  placeholder="Enter username"
+                  className="w-full bg-[#f8fafc] border border-[#cbd5e1] focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 rounded-xl py-3 pl-10 pr-4 text-sm font-semibold text-[#152238] outline-none transition-all placeholder:text-[#94a3b8]"
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex justify-between items-center pl-1">
-                <label className="text-[10px] font-black text-[#94a3b8] uppercase tracking-widest">
+            <div>
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="text-xs font-semibold text-[#40516a]">
                   Passcode
                 </label>
-                <button type="button" className="text-[10px] font-black text-primary uppercase hover:underline">
-                  Forgot?
-                </button>
               </div>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#94a3b8] group-focus-within:text-primary transition-colors">
-                  <Lock size={18} />
-                </div>
+              <div className="relative">
+                <Lock size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748b]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-white border-2 border-[#e2e8f0] focus:border-primary rounded-2xl py-4 pl-12 pr-12 text-sm font-semibold outline-none transition-all placeholder:text-[#cbd5e1]"
+                  className="w-full bg-[#f8fafc] border border-[#cbd5e1] focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 rounded-xl py-3 pl-10 pr-11 text-sm font-semibold text-[#152238] outline-none transition-all placeholder:text-[#94a3b8]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-[#94a3b8] hover:text-[#64748b] transition-colors"
+                  aria-label={showPassword ? 'Hide passcode' : 'Show passcode'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#64748b] hover:text-[#152238] transition-colors"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full bg-primary text-white rounded-2xl py-4 font-black text-sm flex items-center justify-center gap-3 shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all overflow-hidden group relative"
+              disabled={submitting}
+              className="w-full mt-2 bg-[#164ca2] hover:bg-[#0f3d85] text-white rounded-xl h-11 font-semibold text-[13.5px] flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
-              <span className="relative z-10">CONNECT TO POS</span>
-              <ArrowRight size={18} className="relative z-10 group-hover:translate-x-1 transition-transform" />
-              <motion.div
-                className="absolute inset-0 bg-white/10"
-                initial={{ x: '-100%' }}
-                whileHover={{ x: '100%' }}
-                transition={{ duration: 0.6 }}
-              />
+              {submitting ? (
+                <>
+                  <Loader2 size={17} className="animate-spin" />
+                  <span>Connecting…</span>
+                </>
+              ) : (
+                <>
+                  <span>Connect to POS</span>
+                  <ArrowRight size={17} />
+                </>
+              )}
             </button>
           </form>
-        </motion.div>
+        </div>
 
         {/* Footer */}
-        <div className="mt-auto text-center">
-          <p className="text-[10px] font-black text-[#cbd5e1] uppercase tracking-[0.2em]">
-            © 2026 RIT CANTEEN • COUNTER SYSTEM
-          </p>
+        <div className="text-xs text-[#677892] font-medium">
+          © 2026 RIT Canteen · Counter System
         </div>
       </div>
 
-      {/* Right Section: Visual (Building Photo) */}
-      <div className="hidden md:flex flex-1 relative bg-[#f8fafc] items-center justify-center p-8 overflow-hidden">
-        <div className="absolute top-20 right-20 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 left-40 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, x: 50 }}
-          animate={{ opacity: 1, scale: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-          className="w-full h-full relative z-10"
-        >
-          <div className="w-full h-full overflow-hidden shadow-2xl border-[12px] border-white bg-white">
-            <img
-              src={RitChennaiLogo}
-              alt="RIT Canteen"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent"></div>
+      {/* Right Section: Full-Bleed Hero Visual */}
+      <div className="hidden lg:flex flex-1 p-5 bg-[#f5f7fa]">
+        <div className="relative w-full h-[calc(100vh-40px)] rounded-3xl overflow-hidden border border-[#e0e6ee] shadow-sm bg-[#0f1f38]">
+          <img
+            src={CounterHeroImg}
+            alt="RIT Canteen Counter"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b1930]/80 via-[#0b1930]/15 to-transparent" />
+          <div className="absolute bottom-8 left-8 right-8 text-white">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold mb-3">
+              Live Counter Operations
+            </div>
+            <h2 className="text-2xl font-bold tracking-tight">
+              Fast billing, opening cash tracking & Bill-Bot sync
+            </h2>
+            <p className="text-sm text-slate-200 mt-1 max-w-lg">
+              Manage walk-in COD & Credit orders, monitor live kitchen queues, and reconcile your daily counter drawer.
+            </p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

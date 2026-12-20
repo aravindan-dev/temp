@@ -169,21 +169,25 @@ public class UserService {
      * Get all registered users for administration dashboard (Paginated with Search).
      */
     public Page<LoginResponse.UserDto> getAllUsers(String search, Pageable pageable) {
-        Page<User> users;
-        if (search != null && !search.isEmpty()) {
-            users = userRepository.findByNameOrMobileContainingIgnoreCase(search, pageable);
-        } else {
-            users = userRepository.findAll(pageable);
-        }
-        
+        return getAllUsers(search, null, pageable);
+    }
+
+    public Page<LoginResponse.UserDto> getAllUsers(String search, String accountType, Pageable pageable) {
+        String cleanSearch = (search != null && !search.isBlank()) ? search.trim() : null;
+        String cleanType = (accountType != null && !accountType.isBlank()) ? accountType.trim().toLowerCase() : null;
+        Page<User> users = userRepository.findUsersFiltered(cleanSearch, cleanType, pageable);
+
         return users.map(user -> new LoginResponse.UserDto(
-                user.getId(), 
-                user.getMobileNumber(), 
-                user.getName(), 
+                user.getId(),
+                user.getMobileNumber(),
+                user.getName(),
                 user.isLoggedIn(),
                 user.isSuspended(),
                 user.getRitzTokenBalance(),
-                user.getMembership()
+                user.getMembership(),
+                user.getAccountType(),
+                user.getCollegeId(),
+                user.getEmail()
         ));
     }
 

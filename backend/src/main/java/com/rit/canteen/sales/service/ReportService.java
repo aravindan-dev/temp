@@ -78,6 +78,28 @@ public class ReportService {
         }
         report.put("storeOverview", storeOverview);
 
+        // 6. Customer Account Type Breakdown (student / faculty / member)
+        List<Object[]> breakdownRaw = orderRepository.getCustomerTypeBreakdown(from, to);
+        Map<String, Object[]> byType = new HashMap<>();
+        for (Object[] row : breakdownRaw) {
+            if (row[0] != null) {
+                byType.put(row[0].toString().toLowerCase(), row);
+            }
+        }
+        List<Map<String, Object>> customerBreakdown = new ArrayList<>();
+        String[][] types = {{"student", "Student"}, {"faculty", "Staff"}, {"member", "Visitor"}};
+        for (String[] t : types) {
+            Object[] row = byType.get(t[0]);
+            Map<String, Object> entry = new HashMap<>();
+            entry.put("accountType", t[0]);
+            entry.put("label", t[1]);
+            entry.put("customers", row != null && row[1] != null ? ((Number) row[1]).longValue() : 0L);
+            entry.put("orders", row != null && row[2] != null ? ((Number) row[2]).longValue() : 0L);
+            entry.put("revenue", row != null && row[3] != null ? (BigDecimal) row[3] : BigDecimal.ZERO);
+            customerBreakdown.add(entry);
+        }
+        report.put("customerBreakdown", customerBreakdown);
+
         return report;
     }
 }

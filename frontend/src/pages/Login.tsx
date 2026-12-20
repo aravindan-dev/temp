@@ -13,7 +13,6 @@ import { useNavigate } from 'react-router-dom';
 // Import Assets (optimized WebP formats)
 import collegeLogo from '../assets/college-logo.png';
 import foodCourtPosBg from '../assets/food-court-pos.webp';
-import ritLogo from '../assets/RIT_Logo.webp';
 
 const Login = () => {
   const [role, setRole] = useState<'manager' | 'master'>('manager');
@@ -34,9 +33,7 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      const isProd = window.location.hostname.includes('rit-services.in');
-      const backendBase = isProd ? 'https://cmsapi.rit-services.in' : `http://${window.location.hostname}:8080`;
-      const response = await fetch(`${backendBase}/api/system/login`, {
+      const response = await fetch('/api/system/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: username, password })
@@ -203,16 +200,6 @@ const Login = () => {
             © 2026 RIT Canteen
           </p>
         </div>
-      </div>
-
-      {/* Merchant Section Card (Static rendering) */}
-      <div
-        className="w-full max-w-md bg-white/80 backdrop-blur-md border border-white/20 rounded-2xl p-4 shadow-lg flex items-center justify-between gap-4 relative z-10"
-      >
-        <div className="flex flex-col">
-          <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Merchant Partner</span>
-        </div>
-        <img src={ritLogo} alt="RIT Logo" className="h-12 w-auto max-w-[55%] object-contain filter drop-shadow-sm" />
       </div>
     </div>
   );

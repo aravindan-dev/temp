@@ -1,41 +1,30 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url('./assets/plus-jakarta-sans-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 @theme {
-  --color-primary: #0e3266;
-  --color-secondary: #001828;
-  --color-background: #f8fafc;
-  --font-inter: "Inter", sans-serif;
+  --color-primary: #164ca2;
+  --color-secondary: #152238;
+  --color-background: #f5f7fa;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-inter: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @layer base {
   html {
-    font-size: 13.5px;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  @media (min-width: 1024px) and (max-width: 1440px) {
-    html {
-      font-size: 13px;
-    }
+  body {
+    color: #152238;
+    background-color: #f5f7fa;
   }
-
-  @media (min-width: 1680px) {
-    html {
-      font-size: 15px;
-    }
-  }
-}
-
-/* Tillo Spinner Replacement for Counter Dashboard */
-.animate-spin {
-  animation: none !important;
-  border-color: transparent !important;
-  border-top-color: transparent !important;
-  background-image: url('./assets/tillo_spinner.gif') !important;
-  background-size: contain !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-}
-
-.animate-spin * {
-  display: none !important;
 }

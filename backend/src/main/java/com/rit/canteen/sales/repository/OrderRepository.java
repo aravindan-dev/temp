@@ -28,6 +28,7 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     Optional<Order> findByOrderNumber(String orderNumber);
     List<Order> findByStatusAndCancelRequestedAtBefore(String status, LocalDateTime cutoffTime);
     List<Order> findByCreatedAtBetweenOrderByCreatedAtDesc(LocalDateTime start, LocalDateTime end);
+    List<Order> findByPrintedTerminalIdOrderByPrintedAtDesc(Long printedTerminalId);
     
     @Query("SELECT SUM(o.totalAmount) FROM Order o")
     BigDecimal getTotalRevenue();
@@ -68,10 +69,25 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
            "ORDER BY HOUR(o.createdAt)")
     List<Object[]> getHourlySales(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
+    @Query("SELECT HOUR(o.createdAt), LOWER(COALESCE(u.accountType, 'student')), COALESCE(SUM(o.totalAmount), 0) " +
+           "FROM Order o LEFT JOIN User u ON o.userId = u.id " +
+           "WHERE o.createdAt >= :start AND o.createdAt <= :end " +
+           "AND UPPER(o.status) <> 'CANCELLED' " +
+           "GROUP BY HOUR(o.createdAt), LOWER(COALESCE(u.accountType, 'student')) " +
+           "ORDER BY HOUR(o.createdAt)")
+    List<Object[]> getHourlySalesByCustomerType(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+
     @Query("SELECT p.name, p.category, SUM(i.quantity), p.imageData " +
            "FROM Order o JOIN o.items i JOIN Product p ON i.productId = p.id " +
            "WHERE o.createdAt >= :start AND o.createdAt <= :end " +
            "GROUP BY p.name, p.category, p.imageData " +
            "ORDER BY SUM(i.quantity) DESC")
     List<Object[]> getTopSellingItems(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+
+    @Query("SELECT LOWER(COALESCE(u.accountType, 'student')), COUNT(DISTINCT o.userId), COUNT(o.id), COALESCE(SUM(o.totalAmount), 0) " +
+           "FROM Order o LEFT JOIN User u ON o.userId = u.id " +
+           "WHERE o.createdAt >= :start AND o.createdAt <= :end " +
+           "AND UPPER(o.status) <> 'CANCELLED' " +
+           "GROUP BY LOWER(COALESCE(u.accountType, 'student'))")
+    List<Object[]> getCustomerTypeBreakdown(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 }

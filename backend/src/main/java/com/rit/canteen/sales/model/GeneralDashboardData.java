@@ -9,6 +9,7 @@ public class GeneralDashboardData {
     private List<Map<String, Object>> hourlySales;
     private List<Map<String, String>> insights;
     private List<TrendingItem> trendingItems;
+    private List<Map<String, Object>> customerBreakdown;
 
     public GeneralDashboardData() {}
 
@@ -18,6 +19,11 @@ public class GeneralDashboardData {
         this.hourlySales = hourlySales;
         this.insights = insights;
         this.trendingItems = trendingItems;
+    }
+
+    public GeneralDashboardData(DashboardStats stats, List<Map<String, Object>> storeOverview, List<Map<String, Object>> hourlySales, List<Map<String, String>> insights, List<TrendingItem> trendingItems, List<Map<String, Object>> customerBreakdown) {
+        this(stats, storeOverview, hourlySales, insights, trendingItems);
+        this.customerBreakdown = customerBreakdown;
     }
 
     public DashboardStats getStats() { return stats; }
@@ -34,4 +40,7 @@ public class GeneralDashboardData {
 
     public List<TrendingItem> getTrendingItems() { return trendingItems; }
     public void setTrendingItems(List<TrendingItem> trendingItems) { this.trendingItems = trendingItems; }
+
+    public List<Map<String, Object>> getCustomerBreakdown() { return customerBreakdown; }
+    public void setCustomerBreakdown(List<Map<String, Object>> customerBreakdown) { this.customerBreakdown = customerBreakdown; }
 }

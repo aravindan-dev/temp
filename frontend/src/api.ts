@@ -41,12 +41,12 @@ export async function apiFetch(url: string, options: RequestInit = {}): Promise<
   // Normalize/Rewrite the URL to point to cmsapi.rit-services.in or local backend
   let cleanUrl = url;
   const isProd = window.location.hostname.includes('rit-services.in');
-  const backendBase = isProd ? 'https://cmsapi.rit-services.in' : `http://${window.location.hostname}:8080`;
+  const backendBase = isProd ? 'https://cmsapi.rit-services.in' : '';
 
   if (url.startsWith('/api')) {
     cleanUrl = `${backendBase}${url}`;
   } else {
-    // Replace any localhost or host with 8080 to the real CMS API server
+    // Rewrite localhost:8080/api (or host:8080/api) to relative /api in dev (Vite proxy) or prod API base
     cleanUrl = url.replace(/^http:\/\/(localhost|[^:/]+):8080\/api/, `${backendBase}/api`);
   }
 

@@ -216,9 +216,10 @@ public class UserController {
     @GetMapping("/users")
     public ResponseEntity<Page<LoginResponse.UserDto>> getAllUsers(
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) String accountType,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Page<LoginResponse.UserDto> users = userService.getAllUsers(search, PageRequest.of(page, size));
+        Page<LoginResponse.UserDto> users = userService.getAllUsers(search, accountType, PageRequest.of(page, size));
         return ResponseEntity.ok(users);
     }
 

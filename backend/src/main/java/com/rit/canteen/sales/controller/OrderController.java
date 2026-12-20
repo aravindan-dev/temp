@@ -67,14 +67,16 @@ public class OrderController {
             @RequestParam(required = false) String paymentType,
             @RequestParam(required = false) String orderType,
             @RequestParam(required = false) String search,
-            @RequestParam(defaultValue = "false") boolean archived,
+            @RequestParam(required = false) Boolean archived,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         try {
             Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
             Specification<Order> spec = (root, query, cb) -> {
                 List<Predicate> predicates = new ArrayList<>();
-                predicates.add(cb.equal(root.get("isArchived"), archived));
+                if (archived != null) {
+                    predicates.add(cb.equal(root.get("isArchived"), archived));
+                }
                 if (startDate != null) predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), startDate));
                 if (endDate != null) predicates.add(cb.lessThanOrEqualTo(root.get("createdAt"), endDate));
                 if (status != null && !status.isEmpty()) predicates.add(cb.equal(root.get("status"), status));
@@ -128,21 +130,26 @@ public class OrderController {
         }
 
         if (isStaff()) {
-            Optional<User> posUserOpt = userRepository.findByMobileNumber("0000000000");
-            User posUser;
-            if (posUserOpt.isPresent()) {
-                posUser = posUserOpt.get();
-            } else {
-                posUser = new User();
-                posUser.setMobileNumber("0000000000");
-                posUser.setName("POS");
-                posUser.setPinHash("NOT_APPLICABLE");
-                posUser.setCreatedAt(LocalDateTime.now());
-                posUser.setUpdatedAt(LocalDateTime.now());
-                posUser = userRepository.save(posUser);
+            boolean hasCustomer = order.getUserId() != null && userRepository.existsById(order.getUserId());
+            if (!hasCustomer) {
+                Optional<User> posUserOpt = userRepository.findByMobileNumber("0000000000");
+                User posUser;
+                if (posUserOpt.isPresent()) {
+                    posUser = posUserOpt.get();
+                } else {
+                    posUser = new User();
+                    posUser.setMobileNumber("0000000000");
+                    posUser.setName("Counter Walk-in");
+                    posUser.setPinHash("NOT_APPLICABLE");
+                    posUser.setCreatedAt(LocalDateTime.now());
+                    posUser.setUpdatedAt(LocalDateTime.now());
+                    posUser = userRepository.save(posUser);
+                }
+                order.setUserId(posUser.getId());
             }
-            order.setUserId(posUser.getId());
-            order.setOrderType("POS");
+            if (order.getOrderType() == null || order.getOrderType().isBlank()) {
+                order.setOrderType("COUNTER_ORDER");
+            }
         }
 
         if (!isStaff() && !walletEnabled) {
@@ -263,12 +270,29 @@ public class OrderController {
                     }
                 }
                 order.setStatus(nextStatus);
+                if (statusUpdate.get("paymentMethod") != null && !statusUpdate.get("paymentMethod").isBlank()) {
+                    order.setPaymentMethod(statusUpdate.get("paymentMethod").toUpperCase());
+                }
                 orderRepository.save(order);
                 return ResponseEntity.ok(Map.of("success", true, "message", "Order status updated to " + nextStatus));
             }).orElse(ResponseEntity.notFound().build());
         } catch (Exception e) {
             return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
         }
+    }
+
+    @PostMapping("/{id}/reprint")
+    public ResponseEntity<?> recordReprint(@PathVariable Long id) {
+        return orderRepository.findById(id).map(order -> {
+            order.setReprintCount(order.getReprintCount() + 1);
+            order.setLastReprintedAt(java.time.LocalDateTime.now());
+            orderRepository.save(order);
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "reprintCount", order.getReprintCount(),
+                "lastReprintedAt", order.getLastReprintedAt().toString()
+            ));
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")

@@ -36,6 +36,9 @@ public class Terminal {
     @Column(name = "paired_at")
     private LocalDateTime pairedAt;
 
+    @Column(name = "last_heartbeat_at")
+    private LocalDateTime lastHeartbeatAt;
+
     public Terminal() {}
 
     public Terminal(String name, String location, String pin, String apiKey) {
@@ -72,4 +75,7 @@ public class Terminal {
 
     public LocalDateTime getPairedAt() { return pairedAt; }
     public void setPairedAt(LocalDateTime pairedAt) { this.pairedAt = pairedAt; }
+
+    public LocalDateTime getLastHeartbeatAt() { return lastHeartbeatAt; }
+    public void setLastHeartbeatAt(LocalDateTime lastHeartbeatAt) { this.lastHeartbeatAt = lastHeartbeatAt; }
 }

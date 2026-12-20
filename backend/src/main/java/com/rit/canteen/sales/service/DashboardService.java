@@ -66,23 +66,41 @@ public class DashboardService {
             storeOverview.add(store);
         }
 
-        // 2. Hourly Sales
+        // 2. Hourly Sales (Total + Student / Staff / Visitor breakdown)
         List<Object[]> hourlyData = orderRepository.getHourlySales(from, to);
+        List<Object[]> hourlyByTypeData = orderRepository.getHourlySalesByCustomerType(from, to);
         List<Map<String, Object>> hourlySales = new ArrayList<>();
         // Initialize 24 hours
         for (int i = 0; i < 24; i += 2) {
             Map<String, Object> hourMap = new HashMap<>();
             String label = i == 0 ? "12am" : (i > 12 ? (i-12) + "pm" : i + (i == 12 ? "pm" : "am"));
             hourMap.put("time", label);
-            hourMap.put("value", 0);
-            
+            double totalVal = 0;
+            double studentVal = 0;
+            double staffVal = 0;
+            double visitorVal = 0;
+
             for (Object[] row : hourlyData) {
                 int h = ((Number) row[0]).intValue();
-                if (h >= i && h < i + 2) {
-                    BigDecimal val = (BigDecimal) row[1];
-                    hourMap.put("value", ((Number) hourMap.get("value")).doubleValue() + val.doubleValue());
+                if (h >= i && h < i + 2 && row[1] != null) {
+                    totalVal += ((BigDecimal) row[1]).doubleValue();
                 }
             }
+            for (Object[] row : hourlyByTypeData) {
+                int h = ((Number) row[0]).intValue();
+                if (h >= i && h < i + 2 && row[2] != null) {
+                    String type = row[1] != null ? row[1].toString().toLowerCase() : "student";
+                    double v = ((BigDecimal) row[2]).doubleValue();
+                    if ("faculty".equals(type)) staffVal += v;
+                    else if ("member".equals(type)) visitorVal += v;
+                    else studentVal += v;
+                }
+            }
+
+            hourMap.put("value", totalVal);
+            hourMap.put("student", studentVal);
+            hourMap.put("staff", staffVal);
+            hourMap.put("visitor", visitorVal);
             hourlySales.add(hourMap);
         }
 
@@ -134,8 +152,29 @@ public class DashboardService {
             insights.add(emptyInsight);
         }
 
+        // 5. Customer Account Type Breakdown (student / faculty / member)
+        List<Object[]> breakdownRaw = orderRepository.getCustomerTypeBreakdown(from, to);
+        Map<String, Object[]> byType = new HashMap<>();
+        for (Object[] row : breakdownRaw) {
+            if (row[0] != null) {
+                byType.put(row[0].toString().toLowerCase(), row);
+            }
+        }
+        List<Map<String, Object>> customerBreakdown = new ArrayList<>();
+        String[][] types = {{"student", "Student"}, {"faculty", "Staff"}, {"member", "Visitor"}};
+        for (String[] t : types) {
+            Object[] row = byType.get(t[0]);
+            Map<String, Object> entry = new HashMap<>();
+            entry.put("accountType", t[0]);
+            entry.put("label", t[1]);
+            entry.put("customers", row != null && row[1] != null ? ((Number) row[1]).longValue() : 0L);
+            entry.put("orders", row != null && row[2] != null ? ((Number) row[2]).longValue() : 0L);
+            entry.put("revenue", row != null && row[3] != null ? (BigDecimal) row[3] : BigDecimal.ZERO);
+            customerBreakdown.add(entry);
+        }
+
         System.out.println("Dashboard data generated successfully with " + trendingItems.size() + " trending items.");
-        return new GeneralDashboardData(stats, storeOverview, hourlySales, insights, trendingItems);
+        return new GeneralDashboardData(stats, storeOverview, hourlySales, insights, trendingItems, customerBreakdown);
     }
 
     public DashboardStats getDashboardStats(LocalDateTime from, LocalDateTime to) {

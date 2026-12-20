@@ -7,6 +7,9 @@ import Layout from './components/Layout';
 const Login = lazy(() => import('./pages/Login'));
 const POS = lazy(() => import('./pages/POS'));
 const Orders = lazy(() => import('./pages/Orders'));
+const BillBots = lazy(() => import('./pages/BillBots'));
+const CreditDues = lazy(() => import('./pages/CreditDues'));
+const Workers = lazy(() => import('./pages/Workers'));
 const Categories = lazy(() => import('./pages/Categories'));
 const Products = lazy(() => import('./pages/Products'));
 
@@ -38,6 +41,9 @@ function App() {
               <Route index element={<Navigate to="/pos" replace />} />
               <Route path="pos" element={<POS />} />
               <Route path="orders" element={<Orders />} />
+              <Route path="bill-bots" element={<BillBots />} />
+              <Route path="credit-dues" element={<CreditDues />} />
+              <Route path="workers" element={<Workers />} />
               <Route path="categories" element={<Categories />} />
               <Route path="products" element={<Products />} />
             </Route>

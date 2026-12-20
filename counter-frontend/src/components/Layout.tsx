@@ -1,121 +1,134 @@
+import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import ritDtLogo from '../assets/rit-dt-logo.png';
-import { 
-  ShoppingBag, 
-  History, 
-  Layers, 
-  Package, 
+import { format } from 'date-fns';
+import {
+  ShoppingBag,
+  Receipt,
+  Layers,
+  Package,
   LogOut,
-  Bell,
-  Search,
-  User
+  User,
+  CalendarDays,
+  Clock,
+  Activity,
+  UserCheck,
+  Users
 } from 'lucide-react';
-
 import CollegeLogo from '../assets/college-logo.png';
 
 const Layout = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const userName = sessionStorage.getItem('counterUserName') || 'Counter User';
+  const userName = sessionStorage.getItem('counterUserName') || 'Counter Operator';
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
 
   const handleLogout = () => {
     sessionStorage.removeItem('isCounterLoggedIn');
+    sessionStorage.removeItem('counterToken');
     navigate('/login');
   };
 
   const navItems = [
-    { path: '/pos', icon: ShoppingBag, label: 'POS' },
-    { path: '/orders', icon: History, label: 'Orders' },
+    { path: '/pos', icon: ShoppingBag, label: 'POS Billing' },
+    { path: '/orders', icon: Receipt, label: 'Orders & Reprints' },
+    { path: '/credit-dues', icon: UserCheck, label: 'Credit Dues' },
+    { path: '/bill-bots', icon: Activity, label: 'Bill-Bot Live' },
+    { path: '/workers', icon: Users, label: 'Workers & Shifts' },
     { path: '/categories', icon: Layers, label: 'Categories' },
     { path: '/products', icon: Package, label: 'Products' },
   ];
 
+  const currentNav = navItems.find((n) => n.path === location.pathname);
+
   return (
-    <div className="min-h-screen bg-[#f8fafc] flex font-inter overflow-hidden h-screen">
-      {/* Side Navigation Bar */}
-      <aside className="w-64 bg-[#001828] text-white flex flex-col shadow-2xl z-50">
-        <div className="p-8">
-          <div className="flex flex-col items-center justify-center text-center gap-2.5">
-            <div className="bg-white rounded-2xl px-4 py-2.5 flex items-center justify-center gap-2.5 border border-white/20 shadow-xl w-full">
-              <img src={CollegeLogo} alt="RIT Canteen" className="h-8 w-8 object-contain rounded-lg shrink-0" />
-              <span className="text-lg font-black tracking-tight text-[#111111] whitespace-nowrap">
-                RIT <span className="text-[#f5a623]">Canteen</span>
-              </span>
+    <div className="min-h-screen bg-[#f5f7fa] flex overflow-hidden h-screen text-[#152238]">
+      {/* Sidebar */}
+      <aside className="w-[232px] shrink-0 bg-white border-r border-[#e0e6ee] flex flex-col">
+        <div className="px-5 py-5 flex items-center gap-3">
+          <img src={CollegeLogo} alt="RIT Canteen" className="h-9 w-9 object-contain rounded-xl" />
+          <div>
+            <div className="text-[16px] font-bold tracking-[-0.03em] text-[#152238] leading-tight">
+              RIT Canteen
             </div>
-            <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest">Institutional POS</p>
+            <div className="text-[11px] font-medium text-[#586780]">Counter POS</div>
           </div>
         </div>
 
-        <nav className="flex-1 px-4 space-y-2">
+        <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
+          <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.11em] text-[#677892]">
+            Counter
+          </div>
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-4 px-6 py-4 rounded-2xl text-sm font-bold transition-all ${
+                className={`relative flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-[13px] transition-colors ${
                   isActive
-                    ? 'bg-white/10 text-white shadow-lg'
-                    : 'text-white/50 hover:text-white hover:bg-white/5'
+                    ? 'bg-[#eaf1ff] text-[#164ca2] font-bold'
+                    : 'text-[#374862] font-medium hover:bg-[#f2f5f9]'
                 }`}
               >
-                <item.icon size={20} className={isActive ? 'text-white' : 'text-white/50'} />
-                {item.label}
+                {isActive && (
+                  <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[#2661c2]" />
+                )}
+                <item.icon size={18} strokeWidth={1.8} />
+                <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-6">
-          <div className="bg-white/5 rounded-[2rem] p-6 border border-white/10 group cursor-pointer relative">
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-white border border-white/10">
-                <User size={20} />
-              </div>
-              <div className="flex-1 overflow-hidden">
-                <p className="text-xs font-black truncate">{userName}</p>
-                <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Operator</p>
-              </div>
+        <div className="p-3 border-t border-[#e0e6ee] space-y-2">
+          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-[#f8fafc] border border-[#e0e6ee]">
+            <div className="w-8 h-8 rounded-lg bg-[#164ca2] text-white flex items-center justify-center shrink-0">
+              <User size={16} />
             </div>
-            <button 
-              onClick={handleLogout}
-              className="mt-4 w-full flex items-center justify-center gap-2 py-3 bg-rose-500/20 text-rose-400 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-rose-500 hover:text-white transition-all"
-            >
-              <LogOut size={14} /> Logout
-            </button>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-[#152238] truncate">{userName}</p>
+              <p className="text-[10px] font-semibold text-[#586780]">Operator</p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[9px] text-[13px] font-semibold text-[#a12b37] hover:bg-[#fff1f1] transition-colors cursor-pointer"
+          >
+            <LogOut size={16} />
+            <span>Sign out</span>
+          </button>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Header for Mobile/Search/Notifications */}
-        <header className="h-20 bg-white border-b border-slate-100 flex items-center justify-between px-8 shrink-0">
-          <div className="flex items-center bg-slate-50 border border-slate-100 rounded-2xl px-6 py-2.5 gap-4 w-full max-w-xl focus-within:bg-white focus-within:ring-4 focus-within:ring-primary/5 transition-all">
-            <Search size={18} className="text-slate-400" />
-            <input 
-              type="text" 
-              placeholder="Search anything here..." 
-              className="bg-transparent border-none outline-none text-sm font-medium w-full"
-            />
+      {/* Main Area */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <header className="h-[64px] bg-white border-b border-[#e0e6ee] grid grid-cols-3 items-center px-6 shrink-0 gap-4">
+          <div className="text-[13px] text-[#586780] font-medium justify-self-start">
+            Counter <span className="mx-1.5 text-[#94a3b8]">/</span>
+            <b className="text-[#152238] font-semibold">{currentNav?.label || 'POS'}</b>
           </div>
 
-          <div className="flex items-center gap-6">
-             <div className="hidden md:flex items-center gap-2.5">
-               <span className="text-[10px] font-bold tracking-wider uppercase text-slate-400 whitespace-nowrap">
-                 Brought to you by
-               </span>
-               <img
-                 src={ritDtLogo}
-                 alt="RIT Digital Transformations"
-                 className="h-12 w-auto object-contain"
-               />
-             </div>
-             <button className="relative w-12 h-12 flex items-center justify-center bg-slate-50 rounded-2xl text-slate-400 hover:text-primary hover:bg-primary/5 transition-all">
-                <Bell size={20} />
-                <span className="absolute top-3 right-3 w-2 h-2 bg-rose-500 rounded-full border-2 border-white"></span>
-             </button>
+          <div className="justify-self-center">
+            <div className="inline-flex items-center gap-2.5 h-9 px-4 rounded-full bg-[#f7f9fc] border border-[#dce3ec] text-[12.5px] font-semibold tabular-nums shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 text-[#152238]">
+                <CalendarDays size={14} className="text-[#164ca2]" />
+                {format(now, 'EEE, dd MMM yyyy')}
+              </span>
+              <span className="w-px h-3.5 bg-[#d5dde8]" />
+              <span className="inline-flex items-center gap-1.5 text-[#152238] font-bold">
+                <Clock size={14} className="text-[#087661]" />
+                {format(now, 'hh:mm:ss a')}
+              </span>
+            </div>
           </div>
+
+          <div />
         </header>
 
         <main className="flex-1 overflow-hidden relative">

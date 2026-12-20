@@ -6,8 +6,17 @@
 .overview-switch { background:#e9edf4; border-radius:10px; gap:2px; padding:3px }
 .overview-switch button { font-size:12px; font-weight:600; height:30px; padding:0 13px; border-radius:8px; color:#4d617c }
 .overview-switch [aria-pressed=true] { color:var(--blue); background:white; box-shadow:0 1px 4px #18213915 }
-.overview-controls>button,.overview-controls label,.overview-dates input { background:white; padding:0 12px; border-radius:10px; height:41px; border:1px solid #dce3ec; font-weight:600; font-size:13px }
-.overview-controls select { outline-offset:1px; height:100% }
+.overview-controls>button,.overview-period-btn,.overview-dates input { background:white; padding:0 12px; border-radius:10px; height:41px; border:1px solid #dce3ec; font-weight:600; font-size:13px }
+.overview-period { position:relative }
+.overview-period-btn { display:flex; align-items:center; gap:9px; color:var(--ink); min-width:132px; justify-content:space-between; transition:border-color .16s,background-color .16s,box-shadow .16s }
+.overview-period-btn:hover { background:#f7f9fc; border-color:#cbd5e1 }
+.overview-period-btn[aria-expanded="true"] { border-color:#588bec; box-shadow:0 0 0 3px #588bec1f }
+.overview-period-btn svg:last-child { color:var(--muted); transition:transform .18s ease-out }
+.overview-period-btn svg.is-open { transform:rotate(180deg) }
+.overview-period-menu { position:absolute; top:calc(100% + 7px); right:0; min-width:168px; background:white; border:1px solid var(--line); border-radius:12px; padding:6px; box-shadow:0 14px 36px #122f511c; z-index:35; display:grid; gap:2px }
+.overview-period-menu button { display:flex; align-items:center; justify-content:space-between; width:100%; padding:9px 11px; border-radius:8px; font-size:13px; font-weight:580; color:#334155; text-align:left; transition:background-color .14s,color .14s }
+.overview-period-menu button:hover { background:#f2f6fc; color:var(--ink) }
+.overview-period-menu button.is-selected { background:#eaf1ff; color:var(--blue); font-weight:680 }
 .overview-dates { flex-wrap:wrap }
 .overview-dates label { display:flex; align-items:center; gap:8px; font-size:13px }
 .overview-metrics,.overview-columns { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px }
@@ -27,6 +36,9 @@
 .overview-columns { grid-template-columns:minmax(0,1.9fr) minmax(275px,1fr) }
 .overview h2 { font-size:17px; letter-spacing:-.035em; font-weight:680 }
 .overview-chart>p { margin-top:6px }
+.overview-chart-legend { display:flex; align-items:center; gap:14px; font-size:12px; font-weight:620; color:#475569 }
+.overview-chart-legend span { display:inline-flex; align-items:center; gap:6px }
+.overview-chart-legend i { width:8px; height:8px; border-radius:50%; display:inline-block }
 .overview-plot,.overview-zero { height:238px; margin:18px 0 0 -8px }
 .overview-zero { display:grid; place-items:center; color:var(--muted) }
 .overview-bars { display:grid; gap:24px; margin-top:30px }
@@ -42,6 +54,15 @@
 .overview .admin-panel>a,.overview-line a,.overview-info button { font-weight:650; font-size:13px; color:var(--blue); gap:5px }
 .overview .admin-panel>a { margin-top:18px }
 .overview-stalls .overview-line { margin-bottom:16px }
+.overview-segments>.overview-line { margin-bottom:10px }
+.overview-pie-wrap { width:100%; height:188px }
+.overview-pie-legend { display:grid; gap:10px; margin-top:6px }
+.overview-pie-row { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; background:#f8fafc; border:1px solid #ebeff5 }
+.overview-pie-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0 }
+.overview-pie-meta { min-width:0; flex:1 }
+.overview-pie-meta b { display:block; font-size:13px; font-weight:660; color:var(--ink) }
+.overview-pie-val { text-align:right; flex-shrink:0 }
+.overview-pie-val strong { display:block; font-size:13.5px; font-weight:720; color:var(--ink) }
 .overview-stalls td:first-child { font-weight:650 }
 .overview-info summary { font-weight:600 }
 .overview-info p,.overview-stalls p,.overview-ranking p { margin-top:14px }

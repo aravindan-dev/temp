@@ -51,7 +51,8 @@ public class TerminalController {
                 t.isPaired(),
                 t.isBlocked(),
                 t.getDeviceId() != null ? maskDeviceId(t.getDeviceId()) : null,
-                t.getPairedAt()
+                t.getPairedAt(),
+                t.getLastHeartbeatAt()
             ))
             .toList();
     }
@@ -317,8 +318,12 @@ public class TerminalController {
                     continue;
                 }
 
-                // Update status to COMPLETED
+                // Update status to COMPLETED and record which Bill-Bot terminal printed it
                 order.setStatus("COMPLETED");
+                order.setPrintedTerminalId(terminal.getId());
+                order.setPrintedTerminalName(terminal.getName());
+                order.setPrintedDeviceId(terminal.getDeviceId());
+                order.setPrintedAt(java.time.LocalDateTime.now());
                 orderRepository.save(order);
                 successfulOrders.add(orderNum);
             }
@@ -397,8 +402,12 @@ public class TerminalController {
                     continue;
                 }
 
-                // Update status to COMPLETED
+                // Update status to COMPLETED and record which Bill-Bot terminal printed it
                 order.setStatus("COMPLETED");
+                order.setPrintedTerminalId(terminal.getId());
+                order.setPrintedTerminalName(terminal.getName());
+                order.setPrintedDeviceId(terminal.getDeviceId());
+                order.setPrintedAt(java.time.LocalDateTime.now());
                 orderRepository.save(order);
                 successfulOrders.add(orderNum);
             }
@@ -543,6 +552,52 @@ public class TerminalController {
         } else {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    /**
+     * POST /api/terminals/heartbeat
+     * Called periodically by ESP32 Bill-Bot devices using X-API-KEY to report live status.
+     */
+    @PostMapping("/heartbeat")
+    public ResponseEntity<?> recordHeartbeat(
+            @RequestHeader(value = "X-API-KEY", required = false) String apiKeyHeader,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String apiKey = extractApiKey(apiKeyHeader, authHeader);
+        if (apiKey == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Missing API key"));
+        }
+        Optional<Terminal> termOpt = terminalRepository.findByApiKey(apiKey);
+        if (termOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Invalid API key"));
+        }
+        Terminal t = termOpt.get();
+        t.setLastHeartbeatAt(java.time.LocalDateTime.now());
+        terminalRepository.save(t);
+        return ResponseEntity.ok(Map.of(
+            "success", true,
+            "terminalId", t.getId(),
+            "lastHeartbeatAt", t.getLastHeartbeatAt().toString()
+        ));
+    }
+
+    /**
+     * GET /api/terminals/{id}/scan-history
+     * Returns orders whose QR code was scanned and printed by this Bill-Bot terminal.
+     */
+    @GetMapping("/{id}/scan-history")
+    public ResponseEntity<?> getScanHistory(@PathVariable Long id) {
+        Optional<Terminal> termOpt = terminalService.getTerminalById(id);
+        if (termOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        Terminal t = termOpt.get();
+        List<Order> scans = orderRepository.findByPrintedTerminalIdOrderByPrintedAtDesc(id);
+        return ResponseEntity.ok(Map.of(
+            "terminalId", t.getId(),
+            "terminalName", t.getName(),
+            "lastHeartbeatAt", t.getLastHeartbeatAt() != null ? t.getLastHeartbeatAt().toString() : "",
+            "scans", scans
+        ));
     }
 
     // ──────────────────────────────────────────────────────────────

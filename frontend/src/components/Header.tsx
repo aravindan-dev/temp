@@ -1,8 +1,9 @@
 import { apiFetch } from '../api';
 import { useState, useEffect, useRef } from 'react';
-import { Bell, Search, Settings, ShoppingBag, Package, MessageSquare, Ticket, ChevronRight, Menu } from 'lucide-react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { pages, visiblePages } from './navigation';
+import { Bell, ShoppingBag, Package, MessageSquare, Ticket, ChevronRight, Menu, CalendarDays, Clock } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { format } from 'date-fns';
+import { pages } from './navigation';
 
 type Notice = { id: number; type: string; title: string; message: string; link?: string };
 async function loadNotifications(): Promise<Notice[] | undefined> {
@@ -19,32 +20,33 @@ async function loadNotifications(): Promise<Notice[] | undefined> {
 const Header = ({ openMenu }: { openMenu: () => void }) => {
   const { pathname } = useLocation();
   const current = pages.find(page => page[1] === pathname);
-  const PAGES = visiblePages().map(([label, path, category, Icon]) => ({ label, path, category, icon: <Icon size={16}/> }));
-  const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
-  const searchRef = useRef<HTMLDivElement>(null);
   const notificationRef = useRef<HTMLDivElement>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showResults, setShowResults] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<Notice[]>([]);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [now, setNow] = useState<Date>(() => new Date());
+  const [shopOnline, setShopOnline] = useState<boolean>(() => localStorage.getItem('shopOnlineStatus') !== 'false');
+
+  const toggleShopStatus = () => {
+    setShopOnline(prev => {
+      const next = !prev;
+      localStorage.setItem('shopOnlineStatus', String(next));
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const ticker = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(ticker);
+  }, []);
+
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        input.current?.focus();
-      }
-      if (event.key === 'Escape') { setShowNotifications(false); setShowResults(false); }
+      if (event.key === 'Escape') setShowNotifications(false);
     };
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, []);
-
-  const filteredPages = PAGES.filter(page =>
-    page.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    page.category.toLowerCase().includes(searchTerm.toLowerCase())
-  ).slice(0, 8);
 
   useEffect(() => {
     let active = true;
@@ -59,9 +61,6 @@ const Header = ({ openMenu }: { openMenu: () => void }) => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
-        setShowResults(false);
-      }
       if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
         setShowNotifications(false);
       }
@@ -70,30 +69,9 @@ const Header = ({ openMenu }: { openMenu: () => void }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown' && showResults && filteredPages.length) {
-      e.preventDefault();
-      setSelectedIndex(prev => (prev + 1) % filteredPages.length);
-    } else if (e.key === 'ArrowUp' && showResults && filteredPages.length) {
-      e.preventDefault();
-      setSelectedIndex(prev => (prev - 1 + filteredPages.length) % filteredPages.length);
-    } else if (e.key === 'Enter' && showResults && filteredPages[selectedIndex]) {
-      handleNavigate(filteredPages[selectedIndex].path);
-    } else if (e.key === 'Escape') {
-      setShowResults(false);
-      setShowNotifications(false);
-    }
-  };
-
-  const handleNavigate = (path: string) => {
-    navigate(path);
-    setSearchTerm('');
-    setShowResults(false);
-  };
-
   const handleNotificationClick = async (notif: Notice) => {
     try {
-      await apiFetch(`http://${window.location.hostname}:8080/api/notifications/mark-read/${notif.id}`, { method: 'POST' });
+      await apiFetch(`/api/notifications/mark-read/${notif.id}`, { method: 'POST' });
       if (notif.link) navigate(notif.link);
       setShowNotifications(false);
       const notices = await loadNotifications();
@@ -105,7 +83,7 @@ const Header = ({ openMenu }: { openMenu: () => void }) => {
 
   const markAllAsRead = async () => {
     try {
-      await apiFetch(`http://${window.location.hostname}:8080/api/notifications/mark-all-read`, { method: 'POST' });
+      await apiFetch('/api/notifications/mark-all-read', { method: 'POST' });
       const notices = await loadNotifications();
       if (notices) setNotifications(notices);
       setShowNotifications(false);
@@ -128,27 +106,22 @@ const Header = ({ openMenu }: { openMenu: () => void }) => {
     <header className="desk-top">
       <button onClick={openMenu} aria-label="Open navigation" className="desk-toggle"><Menu size={22}/></button>
       <div className="desk-crumb"><span>{current?.[2] || 'Workspace'}</span><ChevronRight size={14} />
-        <b>{current?.[0] || 'Coupons'}</b>
+        <b>{current?.[0] || 'Overview'}</b>
       </div>
       {import.meta.env.MODE === 'showcase' && <span className="desk-preview">Sample data</span>}
-      <div className="desk-search" ref={searchRef}>
-        <Search size={17} />
-        <input ref={input} aria-label="Find a page" value={searchTerm} placeholder="Find a page"
-          onChange={e => { setSearchTerm(e.target.value); setSelectedIndex(0); setShowResults(true); }}
-          onKeyDown={handleKeyDown} onFocus={() => { setShowResults(true); setShowNotifications(false); }}
-          onBlur={e => { if (!searchRef.current?.contains(e.relatedTarget)) setShowResults(false); }} />
-        <kbd>Ctrl K</kbd>
-        {showResults && <div className="desk-pop" aria-label="Matching pages">
-          {filteredPages.map((page, i) => (
-            <button key={page.path} data-selected={i === selectedIndex} onClick={() => handleNavigate(page.path)}>
-              {page.icon} {page.label}<small>{page.category}</small>
-            </button>
-          ))}
-          {!filteredPages.length && <p>No matching pages</p>}
-        </div>}
+      <div className="desk-clock" aria-label="Current date and time">
+        <span className="desk-clock-date">
+          <CalendarDays size={15} />
+          <span>{format(now, 'EEE, dd MMM yyyy')}</span>
+        </span>
+        <span className="desk-clock-sep" aria-hidden="true" />
+        <span className="desk-clock-time">
+          <Clock size={15} />
+          <span>{format(now, 'hh:mm:ss a')}</span>
+        </span>
       </div>
       <div ref={notificationRef} className="desk-alerts">
-        <button aria-label="Notifications" aria-expanded={showNotifications} onClick={() => { setShowResults(false); setShowNotifications(open => !open); }}>
+        <button aria-label="Notifications" aria-expanded={showNotifications} onClick={() => setShowNotifications(open => !open)}>
           <Bell size={19} />
           {notifications.length > 0 && <i />}
         </button>
@@ -160,7 +133,19 @@ const Header = ({ openMenu }: { openMenu: () => void }) => {
           {!notifications.length && <p>No new notifications</p>}
         </div>}
       </div>
-      <Link className="desk-settings" to="/settings" aria-label="Settings"><Settings size={19}/></Link>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={shopOnline}
+        aria-label={shopOnline ? 'Shop is online' : 'Shop is offline'}
+        className={`desk-shop-toggle ${shopOnline ? 'is-online' : 'is-offline'}`}
+        onClick={toggleShopStatus}
+      >
+        <span className="desk-shop-label">{shopOnline ? 'Shop Online' : 'Shop Offline'}</span>
+        <span className="desk-shop-track" aria-hidden="true">
+          <span className="desk-shop-thumb" />
+        </span>
+      </button>
     </header>
   );
 };

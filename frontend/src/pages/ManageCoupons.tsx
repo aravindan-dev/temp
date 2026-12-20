@@ -157,40 +157,53 @@ const ManageCoupons = () => {
          </div>
 
          {/* Analytics Summary */}
-         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm group hover:border-[#003317]/30 transition-all">
-               <div className="flex justify-between items-start mb-4">
-                  <div className="p-3 bg-indigo-50 text-[#003317] rounded-xl">
-                     <Tag size={20} />
+         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="admin-panel p-5">
+               <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-[#152238]">
+                     <span className="w-[34px] h-[34px] rounded-[11px] bg-[#eaf2ff] text-[#164ca2] grid place-items-center shrink-0">
+                        <Tag size={18} />
+                     </span>
+                     <span>Active coupons</span>
                   </div>
-                  <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Active Pool</span>
+                  <span className="text-[11px] font-semibold text-[#586780]">Active Pool</span>
                </div>
-               <h3 className="text-slate-400 text-xs font-black uppercase tracking-wider">Active Coupons</h3>
-               <p className="text-3xl font-black text-slate-800 mt-1">{coupons.filter(c => c.isActive).length}</p>
+               <strong className="block mt-3 mb-0.5 text-[clamp(24px,2.25vw,34px)] leading-[1.15] tracking-[-0.045em] font-bold text-[#152238] tabular-nums">
+                  {coupons.filter(c => c.isActive).length}
+               </strong>
+               <small className="text-xs text-[#586780]">Currently redeemable</small>
             </div>
 
-            <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm group hover:border-emerald-500/30 transition-all">
-               <div className="flex justify-between items-start mb-4">
-                  <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
-                     <TrendingUp size={20} />
+            <div className="admin-panel p-5">
+               <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-[#152238]">
+                     <span className="w-[34px] h-[34px] rounded-[11px] bg-[#def7ef] text-[#087661] grid place-items-center shrink-0">
+                        <TrendingUp size={18} />
+                     </span>
+                     <span>Total redemptions</span>
                   </div>
-                  <span className="text-[10px] font-black text-emerald-400 uppercase tracking-widest">Global Reach</span>
+                  <span className="text-[11px] font-semibold text-[#586780]">Global Reach</span>
                </div>
-               <h3 className="text-slate-400 text-xs font-black uppercase tracking-wider">Total Redemptions</h3>
-               <p className="text-3xl font-black text-slate-800 mt-1">{coupons.reduce((acc, current) => acc + current.currentClaims, 0)}</p>
+               <strong className="block mt-3 mb-0.5 text-[clamp(24px,2.25vw,34px)] leading-[1.15] tracking-[-0.045em] font-bold text-[#152238] tabular-nums">
+                  {coupons.reduce((acc, current) => acc + current.currentClaims, 0)}
+               </strong>
+               <small className="text-xs text-[#586780]">Claims across all codes</small>
             </div>
 
-            <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm group hover:border-amber-500/30 transition-all">
-               <div className="flex justify-between items-start mb-4">
-                  <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
-                     <Clock size={20} />
+            <div className="admin-panel p-5">
+               <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 text-sm font-semibold text-[#152238]">
+                     <span className="w-[34px] h-[34px] rounded-[11px] bg-[#fff0db] text-[#b15114] grid place-items-center shrink-0">
+                        <Clock size={18} />
+                     </span>
+                     <span>Expiring soon</span>
                   </div>
-                  <span className="text-[10px] font-black text-amber-400 uppercase tracking-widest">Expiring Soon</span>
+                  <span className="text-[11px] font-semibold text-[#586780]">Within 3 days</span>
                </div>
-               <h3 className="text-slate-400 text-xs font-black uppercase tracking-wider">Limited Availability</h3>
-               <p className="text-3xl font-black text-slate-800 mt-1">
-                  {coupons.filter(c => new Date(c.expiryDate).getTime() < new Date().getTime() + 86400000 * 3 && c.isActive).length}
-               </p>
+               <strong className="block mt-3 mb-0.5 text-[clamp(24px,2.25vw,34px)] leading-[1.15] tracking-[-0.045em] font-bold text-[#152238] tabular-nums">
+                  {coupons.filter(c => c.expiryDate && !Number.isNaN(Date.parse(c.expiryDate)) && new Date(c.expiryDate).getTime() < new Date().getTime() + 86400000 * 3 && c.isActive).length}
+               </strong>
+               <small className="text-xs text-[#586780]">Limited availability</small>
             </div>
          </div>
 
@@ -236,7 +249,11 @@ const ManageCoupons = () => {
                                  <div className="p-1.5 bg-slate-50 rounded-lg"><Calendar size={14} className="text-slate-400" /></div>
                                  <div>
                                     <p className="text-[10px] font-black text-slate-400 uppercase leading-none mb-0.5">Expires</p>
-                                    <p className="text-sm font-black text-slate-700 leading-none">{format(new Date(coupon.expiryDate), 'dd MMM yyyy')}</p>
+                                    <p className="text-sm font-black text-slate-700 leading-none">
+                                       {coupon.expiryDate && !Number.isNaN(Date.parse(coupon.expiryDate))
+                                         ? format(new Date(coupon.expiryDate), 'dd MMM yyyy')
+                                         : 'No expiry'}
+                                    </p>
                                  </div>
                               </div>
                            </div>
@@ -255,7 +272,7 @@ const ManageCoupons = () => {
                         <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                            <motion.div
                               initial={{ width: 0 }}
-                              animate={{ width: `${(coupon.currentClaims / coupon.maxClaims) * 100}%` }}
+                              animate={{ width: `${coupon.maxClaims > 0 ? Math.min(100, (coupon.currentClaims / coupon.maxClaims) * 100) : 0}%` }}
                               className={`h-full rounded-full ${coupon.isActive ? 'bg-[#003317]' : 'bg-slate-400'}`}
                            />
                         </div>

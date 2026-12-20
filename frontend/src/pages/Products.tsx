@@ -101,6 +101,7 @@ const Products = () => {
   const [formData, setFormData] = useState<Product>(emptyProduct);
   const [allStalls, setAllStalls] = useState<Stall[]>([]);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   
   // Custom Product ID & Conflict States
@@ -526,6 +527,8 @@ const Products = () => {
     setSessionDownloadedImages([]);
     setFormData({
       ...product,
+      counter: product.counter || product.stalls?.[0]?.name || '',
+      stock: product.stock ?? 0,
       sessions: product.sessions && product.sessions.length > 0 ? product.sessions : getDefaultSessions()
     });
     setShowModal(true);
@@ -547,6 +550,7 @@ const Products = () => {
       if (response.ok) {
         fetchProducts();
         setOpenMenuId(null);
+        setSelectedProduct(prev => prev && prev.id === product.id ? { ...prev, active: !prev.active } : prev);
       }
     } catch (error) {
       console.error('Error toggling active status:', error);
@@ -561,6 +565,7 @@ const Products = () => {
       if (response.ok) {
         fetchProducts();
         setOpenMenuId(null);
+        setSelectedProduct(prev => prev && prev.id === product.id ? { ...prev, stock: prev.stock > 0 ? 0 : 10 } : prev);
       }
     } catch (error) {
       console.error('Error toggling stock status:', error);
@@ -576,6 +581,7 @@ const Products = () => {
       if (response.ok) {
         fetchProducts();
         setOpenMenuId(null);
+        setSelectedProduct(prev => prev && prev.id === product.id ? null : prev);
       }
     } catch (error) {
       console.error('Error deleting product:', error);
@@ -649,16 +655,19 @@ const Products = () => {
                 <th className="px-6 py-4 text-xs font-bold text-[#64748b] uppercase tracking-wider">Selling at</th>
                 <th className="px-6 py-4 text-xs font-bold text-[#64748b] uppercase tracking-wider">Price Details</th>
                 <th className="px-6 py-4 text-xs font-bold text-[#64748b] uppercase tracking-wider">Status</th>
-                <th className="px-6 py-4 text-xs font-bold text-[#64748b] uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e2e8f0]">
               {loading ? (
-                <tr><td colSpan={6} className="px-6 py-12 text-center text-[#64748b]"><RefreshCw className="animate-spin inline mr-2" />Loading...</td></tr>
+                <tr><td colSpan={5} className="px-6 py-12 text-center text-[#64748b]"><RefreshCw className="animate-spin inline mr-2" />Loading...</td></tr>
               ) : products.length === 0 ? (
-                <tr><td colSpan={6} className="px-6 py-12 text-center text-[#64748b]">No products found</td></tr>
+                <tr><td colSpan={5} className="px-6 py-12 text-center text-[#64748b]">No products found</td></tr>
               ) : products.map((product) => (
-                <tr key={product.id} className="hover:bg-gray-50/50 transition-all">
+                <tr
+                  key={product.id}
+                  onClick={() => setSelectedProduct(product)}
+                  className="hover:bg-slate-50/80 transition-all cursor-pointer"
+                >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       {product.imageData ? (
@@ -728,28 +737,6 @@ const Products = () => {
                       </span>
                     </div>
                   </td>
-                  <td className={`px-6 py-4 text-right relative ${openMenuId === product.id ? 'z-[100]' : 'z-0'}`}>
-                    <button onClick={() => setOpenMenuId(openMenuId === product.id ? null : (product.id as number))} className="p-1.5 text-[#94a3b8] hover:text-[#001828] rounded-lg transition-colors">
-                      <MoreVertical size={18} />
-                    </button>
-                    {openMenuId === product.id && (
-                      <div 
-                        ref={menuRef} 
-                        onMouseDown={(e) => e.stopPropagation()}
-                        className="absolute right-6 top-12 w-48 bg-white rounded-xl shadow-2xl border border-[#e2e8f0] z-[110] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
-                      >
-                        <button onClick={() => handleEdit(product)} className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50 text-[#475569] font-medium"><Edit2 size={16} />Edit</button>
-                        <button onClick={() => handleToggleStock(product)} className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50 text-[#475569] font-medium border-t border-[#f1f5f9]">
-                          <Database size={16} className={product.stock > 0 ? "text-orange-500" : "text-green-500"} />
-                          {product.stock > 0 ? "Mark Out of Stock" : "Mark In Stock"}
-                        </button>
-                        <button onClick={() => handleToggleActive(product)} className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50 text-[#475569] font-medium border-t border-[#f1f5f9]">
-                          {product.active ? <><PowerOff size={16} className="text-red-500" />Deactivate</> : <><Power size={16} className="text-green-500" />Activate</>}
-                        </button>
-                        <button onClick={() => handleDelete(product)} className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50 text-red-600 font-medium border-t border-[#f1f5f9]"><Trash2 size={16} />Delete</button>
-                      </div>
-                    )}
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -767,15 +754,139 @@ const Products = () => {
         />
       </div>
 
+      {/* Product Details & Actions Drawer */}
+      {selectedProduct && (
+        <div
+          className="fixed inset-0 z-[90] bg-slate-900/30 flex justify-end"
+          onClick={() => setSelectedProduct(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <aside
+            className="w-full max-w-md bg-white h-full border-l border-slate-200 shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-white">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                  {selectedProduct.imageData ? (
+                    <img
+                      src={getDisplayImageUrl(selectedProduct.imageData)}
+                      alt={selectedProduct.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <Package size={20} className="text-[#164ca2]" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base font-bold text-slate-900 truncate">{selectedProduct.name}</h2>
+                  <p className="text-xs text-slate-500 font-medium">
+                    ID: {selectedProduct.productId || 'N/A'} · {selectedProduct.category}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(null)}
+                className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="px-5 py-3 border-b border-slate-200 bg-slate-50/70 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const prod = selectedProduct;
+                  setSelectedProduct(null);
+                  handleEdit(prod);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#164ca2] text-white hover:bg-[#0f3d85]"
+              >
+                <Edit2 size={13} /> Edit Product
+              </button>
+              <button
+                type="button"
+                onClick={() => handleToggleStock(selectedProduct)}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+              >
+                <Database size={13} className={selectedProduct.stock > 0 ? 'text-orange-500' : 'text-emerald-600'} />
+                {selectedProduct.stock > 0 ? 'Mark Out of Stock' : 'Mark In Stock'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleToggleActive(selectedProduct)}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+              >
+                {selectedProduct.active ? (
+                  <><PowerOff size={13} className="text-rose-500" /> Deactivate</>
+                ) : (
+                  <><Power size={13} className="text-emerald-600" /> Activate</>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(selectedProduct)}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-rose-200 text-rose-600 hover:bg-rose-50"
+              >
+                <Trash2 size={13} /> Delete
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                  <div className="text-[11px] text-slate-400 font-semibold">Price</div>
+                  <div className="text-lg font-bold text-slate-900 mt-0.5">₹{selectedProduct.price}</div>
+                </div>
+                <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                  <div className="text-[11px] text-slate-400 font-semibold">Stock</div>
+                  <div className="text-lg font-bold text-slate-900 mt-0.5">
+                    {selectedProduct.stock > 0 ? `${selectedProduct.stock} units` : 'Out of stock'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                <div className="text-[11px] text-slate-400 font-semibold">Status & Tags</div>
+                <div className="flex flex-wrap gap-2">
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${selectedProduct.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                    {selectedProduct.active ? 'Active' : 'Inactive'}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
+                    {selectedProduct.veg ? 'Veg' : 'Non-Veg'}
+                  </span>
+                  {selectedProduct.parcellable && (
+                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                      Parcellable
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {selectedProduct.description && (
+                <div className="p-4 rounded-xl border border-slate-200 bg-white">
+                  <div className="text-[11px] text-slate-400 font-semibold mb-1">Description</div>
+                  <p className="text-sm text-slate-700 leading-relaxed">{selectedProduct.description}</p>
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+
       {/* Product Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-[#001828]/20 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl w-full max-w-5xl shadow-2xl my-8 overflow-hidden">
-            <div className="px-8 py-6 border-b border-[#e2e8f0] flex justify-between items-center bg-gray-50/50">
-              <h2 className="text-xl font-bold text-[#1e293b]">{editingProduct ? 'Edit Product' : 'Add New Product'}</h2>
-              <button onClick={handleCloseModal} className="p-2 hover:bg-gray-200 rounded-full"><X size={24} className="text-[#64748b]" /></button>
+        <div className="fixed inset-0 bg-[#001828]/35 backdrop-blur-xs z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[90vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#e2e8f0] flex justify-between items-center bg-white shrink-0">
+              <h2 className="text-lg font-bold text-[#1e293b]">{editingProduct ? 'Edit Product' : 'Add New Product'}</h2>
+              <button type="button" onClick={handleCloseModal} className="p-2 hover:bg-slate-100 rounded-lg text-[#64748b]"><X size={20} /></button>
             </div>
-            <form onSubmit={handleSubmit} className="p-8">
+            <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+              <div className="flex-1 overflow-y-auto p-6">
               {/* Form-level Error Banner */}
               {submitError && (
                 <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-2xl flex items-start gap-3 text-red-800 text-sm animate-in fade-in shadow-sm">
@@ -796,7 +907,7 @@ const Products = () => {
                       required 
                       value={formData.category} 
                       onChange={(e) => handleCategoryChange(e.target.value)} 
-                      className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm font-semibold focus:ring-4 focus:ring-[#001828]/5 focus:border-[#001828] transition-all outline-none"
+                      className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm font-semibold text-[#152238] focus:bg-white focus:ring-2 focus:ring-[#164ca2]/15 focus:border-[#164ca2] transition-all outline-none"
                     >
                       <option value="">Select Category</option>
                       {baseItems.map(item => <option key={item.id} value={item.name}>{item.name}</option>)}
@@ -826,10 +937,10 @@ const Products = () => {
                         value={formData.productId} 
                         onChange={(e) => handleProductIdChange(e.target.value)}
                         placeholder={formData.category ? `e.g. ${getCategoryPrefix(formData.category)}001` : 'e.g. BF001, L001'}
-                        className={`w-full px-4 py-3 border rounded-xl text-sm font-mono font-bold transition-all outline-none uppercase ${
+                        className={`w-full px-3.5 py-2.5 border rounded-xl text-sm font-mono font-bold transition-all outline-none uppercase ${
                           idConflict?.hasConflict 
-                            ? 'border-red-500 bg-red-50/50 text-red-900 focus:border-red-600 focus:ring-4 focus:ring-red-100' 
-                            : 'border-[#e2e8f0] bg-white text-[#1e293b] focus:border-[#001828] focus:ring-4 focus:ring-[#001828]/5'
+                            ? 'border-red-500 bg-red-50/50 text-red-900 focus:border-red-600 focus:ring-2 focus:ring-red-100' 
+                            : 'border-[#cbd5e1] bg-[#f8fafc] text-[#152238] focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15'
                         }`} 
                       />
                       {idConflict?.hasConflict && (
@@ -876,26 +987,26 @@ const Products = () => {
                   {/* Product Name */}
                   <div>
                     <label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Product Name *</label>
-                    <input required type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm font-semibold" />
+                    <input required type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm font-semibold text-[#152238] focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 outline-none transition-all" />
                   </div>
 
                   {/* Description */}
                   <div>
                     <label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Description</label>
-                    <textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} rows={3} className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm resize-none" />
+                    <textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} rows={3} className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm text-[#152238] resize-none focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 outline-none transition-all" />
                   </div>
                 </div>
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
-                    <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Base Price</label><input type="number" value={formData.basePrice} onChange={(e) => setFormData({ ...formData, basePrice: parseFloat(e.target.value) || 0 })} className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm" /></div>
-                    <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Sale Price (R)</label><input type="number" value={formData.price} onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })} className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm font-bold" /></div>
+                    <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Base Price</label><input type="number" value={formData.basePrice} onChange={(e) => setFormData({ ...formData, basePrice: parseFloat(e.target.value) || 0 })} className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm font-medium text-[#152238] focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 outline-none transition-all" /></div>
+                    <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Sale Price (₹)</label><input type="number" value={formData.price} onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })} className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm font-bold text-[#152238] focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 outline-none transition-all" /></div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Discount %</label><input type="number" value={formData.discountPercent} onChange={(e) => setFormData({ ...formData, discountPercent: parseFloat(e.target.value) || 0 })} className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm" /></div>
-                    <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Offer Price</label><input type="number" value={formData.offerPrice} onChange={(e) => setFormData({ ...formData, offerPrice: parseFloat(e.target.value) || 0 })} className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm" /></div>
+                    <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Discount %</label><input type="number" value={formData.discountPercent} onChange={(e) => setFormData({ ...formData, discountPercent: parseFloat(e.target.value) || 0 })} className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm font-medium text-[#152238] focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 outline-none transition-all" /></div>
+                    <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Offer Price</label><input type="number" value={formData.offerPrice} onChange={(e) => setFormData({ ...formData, offerPrice: parseFloat(e.target.value) || 0 })} className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm font-medium text-[#152238] focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 outline-none transition-all" /></div>
                   </div>
-                  <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Barcode</label><input type="text" value={formData.barcode} onChange={(e) => setFormData({ ...formData, barcode: e.target.value })} className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm" /></div>
-                  <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Stock Quantity</label><input type="number" value={formData.stock} onChange={(e) => setFormData({ ...formData, stock: parseInt(e.target.value) || 0 })} className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm font-semibold" /></div>
+                  <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Barcode</label><input type="text" value={formData.barcode} onChange={(e) => setFormData({ ...formData, barcode: e.target.value })} placeholder="Optional" className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm text-[#152238] placeholder:text-slate-400 focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 outline-none transition-all" /></div>
+                  <div><label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Stock Quantity</label><input type="number" value={formData.stock} onChange={(e) => setFormData({ ...formData, stock: parseInt(e.target.value) || 0 })} className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm font-semibold text-[#152238] focus:bg-white focus:border-[#164ca2] focus:ring-2 focus:ring-[#164ca2]/15 outline-none transition-all" /></div>
                   <div>
                     <label className="block text-[11px] uppercase font-bold text-[#64748b] mb-1.5">Counter (Stall) *</label>
                     <select 
@@ -910,7 +1021,7 @@ const Products = () => {
                           stalls: selectedStall ? [{ id: selectedStall.id, name: selectedStall.name }] : []
                         });
                       }} 
-                      className="w-full px-4 py-3 border border-[#e2e8f0] rounded-xl text-sm font-semibold focus:ring-4 focus:ring-[#001828]/5 focus:border-[#001828] transition-all outline-none"
+                      className="w-full px-3.5 py-2.5 bg-[#f8fafc] border border-[#cbd5e1] rounded-xl text-sm font-semibold text-[#152238] focus:bg-white focus:ring-2 focus:ring-[#164ca2]/15 focus:border-[#164ca2] transition-all outline-none"
                     >
                       <option value="">Select Stall</option>
                       {allStalls.map(stall => (
@@ -973,9 +1084,9 @@ const Products = () => {
 
                   {/* Scrape from Google Images Box */}
                   <div className="border border-[#e2e8f0] bg-white rounded-2xl p-4 shadow-sm space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-[#1e293b]">
-                        <Sparkles size={14} className="text-amber-500" />
+                        <Sparkles size={14} className="text-amber-500 shrink-0" />
                         <span>Search Google Images</span>
                       </div>
                       {formData.name && (
@@ -985,7 +1096,7 @@ const Products = () => {
                             setImageSearchQuery(formData.name);
                             handleSearchImages(formData.name);
                           }}
-                          className="text-[10px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                          className="text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer shrink-0"
                         >
                           Use "{formData.name.length > 14 ? formData.name.slice(0, 12) + '...' : formData.name}"
                         </button>
@@ -1079,58 +1190,71 @@ const Products = () => {
               </div>
 
               {/* Advanced Options */}
-              <div className="mt-8 space-y-6">
-                <div className="flex flex-wrap gap-8 p-6 bg-gray-50 rounded-2xl border border-[#e2e8f0]">
-                  <div className="flex flex-col gap-4 min-w-[200px]">
-                    <div><p className="text-sm font-bold text-[#1e293b]">Additional Attributes</p></div>
-                    <div className="flex gap-4">
-                      <label className="flex items-center gap-2 cursor-pointer p-3 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm hover:bg-gray-50 transition-all select-none">
-                        <input type="checkbox" checked={!formData.veg} onChange={(e) => setFormData({ ...formData, veg: !e.target.checked })} className="w-4 h-4 rounded text-[#001828]" />
-                        <span className="text-xs font-semibold">Non-Veg</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer p-3 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm hover:bg-gray-50 transition-all select-none">
-                        <input type="checkbox" checked={formData.hasAllergy} onChange={(e) => setFormData({ ...formData, hasAllergy: e.target.checked })} className="w-4 h-4 rounded text-[#001828]" />
-                        <span className="text-xs font-semibold">Allergy</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col justify-center min-w-[150px]">
-                    <label className="flex items-center gap-3 cursor-pointer p-4 bg-white rounded-2xl border border-[#e2e8f0] shadow-sm hover:bg-gray-50 transition-all select-none">
+              <div className="mt-6 p-5 bg-[#f8fafc] rounded-2xl border border-[#cbd5e1] grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-5 items-center">
+                <div className="space-y-2.5">
+                  <p className="text-[11px] uppercase font-bold text-[#64748b] tracking-wider">Additional Attributes</p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-2.5 cursor-pointer px-4 py-2.5 bg-white rounded-xl border border-[#cbd5e1] hover:border-[#164ca2] transition-all select-none">
+                      <input type="checkbox" checked={!formData.veg} onChange={(e) => setFormData({ ...formData, veg: !e.target.checked })} className="w-4 h-4 rounded accent-[#164ca2]" />
+                      <span className="text-xs font-semibold text-[#152238]">Non-Veg</span>
+                    </label>
+                    <label className="flex items-center gap-2.5 cursor-pointer px-4 py-2.5 bg-white rounded-xl border border-[#cbd5e1] hover:border-[#164ca2] transition-all select-none">
+                      <input type="checkbox" checked={formData.hasAllergy} onChange={(e) => setFormData({ ...formData, hasAllergy: e.target.checked })} className="w-4 h-4 rounded accent-[#164ca2]" />
+                      <span className="text-xs font-semibold text-[#152238]">Allergy</span>
+                    </label>
+                    <label className="flex items-center gap-2.5 cursor-pointer px-4 py-2.5 bg-white rounded-xl border border-[#cbd5e1] hover:border-[#164ca2] transition-all select-none">
                       <input 
                         type="checkbox" 
                         checked={formData.parcellable} 
                         onChange={(e) => setFormData({ ...formData, parcellable: e.target.checked })} 
-                        className="w-4 h-4 rounded text-[#001828] border-gray-300 focus:ring-[#001828]" 
+                        className="w-4 h-4 rounded accent-[#164ca2]" 
                       />
-                      <span className="text-sm font-bold text-[#1e293b]">Parcellable</span>
+                      <span className="text-xs font-semibold text-[#152238]">Parcellable</span>
                     </label>
                   </div>
+                </div>
 
-                  <div className="flex flex-col gap-4 min-w-[200px]">
-                    <div className="flex items-center justify-between gap-4">
-                      <div><p className="text-sm font-bold text-[#1e293b]">Session</p></div>
-                      <button type="button" onClick={() => setFormData({ ...formData, sessionOptional: !formData.sessionOptional })} className={`w-11 h-6 rounded-full relative transition-all ${formData.sessionOptional ? 'bg-[#001828]' : 'bg-gray-300'}`}><div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${formData.sessionOptional ? 'translate-x-5' : ''}`} /></button>
-                    </div>
-                    {formData.sessionOptional && (
-                      <button type="button" onClick={() => setShowSessionModal(true)} className="flex items-center gap-2 px-4 py-2 bg-white border border-[#001828]/20 text-[#001828] text-xs font-bold rounded-xl hover:bg-[#001828]/5 transition-all w-fit animate-in fade-in slide-in-from-left-2"><Clock size={14} /> Configure Session</button>
-                    )}
+                <div className="lg:border-l lg:border-[#cbd5e1] lg:pl-6 flex flex-col gap-2.5 min-w-[220px]">
+                  <p className="text-[11px] uppercase font-bold text-[#64748b] tracking-wider">Session Schedule</p>
+                  <div className="flex items-center justify-between gap-3 px-4 py-2 bg-white rounded-xl border border-[#cbd5e1]">
+                    <span className="text-xs font-semibold text-[#152238]">
+                      {formData.sessionOptional ? 'Custom Hours' : 'Always Available'}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={formData.sessionOptional}
+                      onClick={() => setFormData({ ...formData, sessionOptional: !formData.sessionOptional })}
+                      className={`w-10 h-5 rounded-full relative transition-colors shrink-0 ${formData.sessionOptional ? 'bg-[#164ca2]' : 'bg-slate-300'}`}
+                    >
+                      <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-xs transition-transform ${formData.sessionOptional ? 'translate-x-5' : ''}`} />
+                    </button>
                   </div>
+                  {formData.sessionOptional && (
+                    <button
+                      type="button"
+                      onClick={() => setShowSessionModal(true)}
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-[#164ca2] text-[#164ca2] text-xs font-semibold rounded-xl hover:bg-[#eaf1ff] transition-colors"
+                    >
+                      <Clock size={14} /> Configure Session Times
+                    </button>
+                  )}
                 </div>
               </div>
+              </div>
 
-              <div className="flex gap-4 mt-10">
-                <button type="button" onClick={handleCloseModal} className="flex-1 px-8 py-4 border-2 border-[#e2e8f0] text-[#64748b] font-bold rounded-2xl hover:bg-gray-50 transition-all cursor-pointer">Discard</button>
+              <div className="px-6 py-4 border-t border-[#e2e8f0] bg-slate-50/80 flex gap-3 shrink-0">
+                <button type="button" onClick={handleCloseModal} className="flex-1 px-6 py-3 border border-[#dce3ec] bg-white text-[#475569] font-semibold text-sm rounded-xl hover:bg-slate-50 transition-all cursor-pointer">Discard</button>
                 <button 
                   type="submit" 
                   disabled={!!idConflict?.hasConflict}
-                  className={`flex-[2] px-8 py-4 font-bold rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2 ${
+                  className={`flex-[2] px-6 py-3 font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2 ${
                     idConflict?.hasConflict
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none'
-                      : 'bg-[#001828] text-white hover:scale-[1.01] active:scale-95 cursor-pointer shadow-[#001828]/20'
+                      ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                      : 'bg-[#164ca2] text-white hover:bg-[#0f3d85] cursor-pointer'
                   }`}
                 >
-                  <Package size={20} />
+                  <Package size={18} />
                   <span>{idConflict?.hasConflict ? 'Resolve ID Conflict to Save' : editingProduct ? 'Update Product' : 'Save Product'}</span>
                 </button>
               </div>

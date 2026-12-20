@@ -29,6 +29,7 @@ tillo_secret.json
 service_account.json
 
 # Local Backups & Temporary files
+.dev-*.json
 backups/
 **/backups/
 uploads/

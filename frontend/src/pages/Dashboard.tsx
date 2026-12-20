@@ -1,17 +1,27 @@
 import { apiFetch } from '../api';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ChartColumn, ArrowUpRight, IndianRupee, Receipt, Users, Wallet, RefreshCw, Utensils, CalendarDays } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { ChartColumn, ArrowUpRight, IndianRupee, Receipt, Users, Wallet, RefreshCw, Utensils, CalendarDays, ChevronDown, Check } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { useReducedMotion } from 'framer-motion';
 import './Dashboard.css';
+
+interface CustomerBreakdownItem {
+  accountType: string;
+  label: string;
+  customers: number;
+  registeredCount?: number;
+  orders: number;
+  revenue: number;
+}
 
 interface Overview {
   stats: { periodRevenue: number; periodStoreRevenue: number; totalSales: number; totalStoreRevenue: number;
     activeOrders: number; dailyCustomers: number; periodExpenses: number; suspendedUserCount: number };
   storeOverview: { name: string; sale: number; orders: number; taxes: number; purchase: number }[];
-  hourlySales: { time: string; value: number }[];
+  hourlySales: { time: string; value: number; student?: number; staff?: number; visitor?: number }[];
   trendingItems: { name: string; category: string; orderCount: number; imageUrl?: string }[];
+  customerBreakdown?: CustomerBreakdownItem[];
   insights: (string | { text: string })[];
 }
 
@@ -84,9 +94,65 @@ export default function Dashboard() {
   const [data, setData] = useState<Overview | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(true);
-  const [payments, setPayments] = useState(false);
+  const [chartTab, setChartTab] = useState<'sales' | 'segments' | 'payments'>('segments');
   const [refresh, setRefresh] = useState(0);
+  const [periodOpen, setPeriodOpen] = useState(false);
+  const periodRef = useRef<HTMLDivElement>(null);
+  const [posLive, setPosLive] = useState<any | null>(null);
+  const [settlingDay, setSettlingDay] = useState(false);
+
+  const loadPosLive = async () => {
+    try {
+      const res = await apiFetch('/api/pos/live-status');
+      if (res.ok) {
+        setPosLive(await res.json());
+      }
+    } catch {
+      // Ignore if endpoint unavailable
+    }
+  };
+
+  useEffect(() => {
+    void loadPosLive();
+    const t = setInterval(() => void loadPosLive(), 15000);
+    return () => clearInterval(t);
+  }, [refresh]);
+
+  const handleAdminSettleDay = async () => {
+    setSettlingDay(true);
+    try {
+      await apiFetch('/api/counter/cash-register/settle', {
+        method: 'POST',
+        body: JSON.stringify({ settledBy: 'Admin' }),
+      });
+      await loadPosLive();
+    } finally {
+      setSettlingDay(false);
+    }
+  };
   const reduced = useReducedMotion();
+  const PERIOD_OPTIONS = [
+    { value: 'Today', label: 'Today' },
+    { value: 'Yesterday', label: 'Yesterday' },
+    { value: 'Week', label: 'Last 7 days' },
+    { value: '30 Days', label: '30 Days' },
+    { value: 'Custom', label: 'Custom' },
+  ];
+  useEffect(() => {
+    if (!periodOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (periodRef.current && !periodRef.current.contains(e.target as Node)) setPeriodOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPeriodOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [periodOpen]);
   const invalid = period === 'Custom' && (!dates.from || !dates.to || dates.from > dates.to);
   useEffect(() => {
     const range = rangeFor(period, dates);
@@ -115,6 +181,8 @@ export default function Dashboard() {
   const stalls = data?.storeOverview ?? [];
   const top = data?.trendingItems ?? [];
   const hourly = data?.hourlySales ?? [];
+  const breakdown = data?.customerBreakdown ?? [];
+  const breakdownTotal = breakdown.reduce((sum, item) => sum + Number(item.revenue || 0), 0);
   const peak = Math.max(0, ...hourly.map(h => h.value));
   const metrics = stats ? [
     [store ? 'Store receipts' : 'Sales', money(store ? stats.periodStoreRevenue : stats.periodRevenue), IndianRupee, store ? 'POS and wallet top-ups' : 'All channels'],
@@ -139,12 +207,40 @@ export default function Dashboard() {
         <button aria-label="Refresh dashboard" disabled={busy && !invalid} onClick={() => setRefresh(i => i+1)}>
           <RefreshCw size={16} className={busy ? 'overview-refresh' : ''}/>
         </button>
-        <label><CalendarDays size={16}/>
-          <select aria-label="Dashboard period" value={period} onChange={e => setPeriod(e.target.value)}>
-            {['Today','Yesterday','Week','30 Days','Custom'].map(range =>
-              <option key={range} value={range}>{range === 'Week' ? 'Last 7 days' : range}</option>)}
-          </select>
-        </label>
+        <div className="overview-period" ref={periodRef}>
+          <button
+            type="button"
+            className="overview-period-btn"
+            aria-label="Dashboard period"
+            aria-haspopup="listbox"
+            aria-expanded={periodOpen}
+            onClick={() => setPeriodOpen(open => !open)}
+          >
+            <CalendarDays size={16} />
+            <span>{PERIOD_OPTIONS.find(o => o.value === period)?.label ?? period}</span>
+            <ChevronDown size={15} className={periodOpen ? 'is-open' : ''} />
+          </button>
+          {periodOpen && (
+            <div className="overview-period-menu" role="listbox" aria-label="Select dashboard period">
+              {PERIOD_OPTIONS.map(opt => {
+                const selected = period === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    className={selected ? 'is-selected' : ''}
+                    onClick={() => { setPeriod(opt.value); setPeriodOpen(false); }}
+                  >
+                    <span>{opt.label}</span>
+                    {selected && <Check size={15} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
         <Link to="/reports" className="admin-action"><ChartColumn size={17}/>Reports</Link>
       </div>
     </div>
@@ -166,13 +262,14 @@ export default function Dashboard() {
       <div className="overview-columns">
         <section className="admin-panel overview-chart">
           <div className="overview-line">
-            <h2>{payments ? 'Payments' : 'Order value'}</h2>
+            <h2>{chartTab === 'payments' ? 'Payments' : chartTab === 'segments' ? 'Order value by customer type' : 'Order value'}</h2>
             <div className="overview-switch">
-              <button onClick={()=>setPayments(false)} aria-pressed={!payments}>Sales</button>
-              <button onClick={()=>setPayments(true)} aria-pressed={payments}>Payments</button>
+              <button onClick={()=>setChartTab('segments')} aria-pressed={chartTab === 'segments'}>By type</button>
+              <button onClick={()=>setChartTab('sales')} aria-pressed={chartTab === 'sales'}>Total</button>
+              <button onClick={()=>setChartTab('payments')} aria-pressed={chartTab === 'payments'}>Payments</button>
             </div>
           </div>
-          {payments ? <div className="overview-bars">
+          {chartTab === 'payments' ? <div className="overview-bars">
             {channels.map(([label,value,total]) => <div key={label}>
               <div className="overview-line"><b>{label}</b><strong>{money(value)}</strong></div>
               <div className="overview-meter"><i style={{transform:'scaleX(' + (total > 0 ? Math.min(1,value/total) : 0) + ')'}} /></div>
@@ -180,32 +277,219 @@ export default function Dashboard() {
             </div>)}
             <p>Store receipts include POS sales and wallet top-ups. These totals can overlap.</p>
           </div> : <>
-            <p>All channels, including cancellations · 2-hour intervals</p>
+            <div className="overview-line">
+              <p>All channels · 2-hour intervals</p>
+              {chartTab === 'segments' && (
+                <div className="overview-chart-legend">
+                  <span><i style={{ background: '#16a34a' }} />Student</span>
+                  <span><i style={{ background: '#4f46e5' }} />Staff</span>
+                  <span><i style={{ background: '#d97706' }} />Visitor</span>
+                </div>
+              )}
+            </div>
             {peak > 0 ? <div className="overview-plot">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <AreaChart data={hourly} margin={{top:14,right:18,left:0,bottom:0}}>
-                  <defs><linearGradient id="sales-ink" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#347bee" stopOpacity=".28"/><stop offset="1" stopColor="#347bee" stopOpacity=".015"/></linearGradient></defs>
+                  <defs>
+                    <linearGradient id="sales-ink" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#347bee" stopOpacity=".28"/><stop offset="1" stopColor="#347bee" stopOpacity=".015"/></linearGradient>
+                    <linearGradient id="student-ink" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#16a34a" stopOpacity=".22"/><stop offset="1" stopColor="#16a34a" stopOpacity=".01"/></linearGradient>
+                    <linearGradient id="staff-ink" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#4f46e5" stopOpacity=".18"/><stop offset="1" stopColor="#4f46e5" stopOpacity=".01"/></linearGradient>
+                    <linearGradient id="visitor-ink" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d97706" stopOpacity=".18"/><stop offset="1" stopColor="#d97706" stopOpacity=".01"/></linearGradient>
+                  </defs>
                   <CartesianGrid vertical={false} strokeDasharray="3 4" stroke="#dce3ee"/>
                   <XAxis dataKey="time" minTickGap={18} tickLine={false} axisLine={false} tick={{fontSize:11,fill:'#596780'}}/>
                   <YAxis width={55} tickFormatter={n=> n >= 1000 ? '₹' + (n/1000) + 'k' : money(n)} tickLine={false} axisLine={false} tick={{fontSize:11,fill:'#596780'}}/>
-                  <Tooltip formatter={value => [money(Number(value)), 'Order value']}/>
-                  <Area type="monotone" dataKey="value" stroke="#2462cc" fill="url(#sales-ink)" strokeWidth={3}
-                    isAnimationActive={!reduced} animationDuration={720} animationEasing="ease-out" />
+                  <Tooltip formatter={(value, name) => [money(Number(value)), String(name)]}/>
+                  {chartTab === 'segments' ? (
+                    <>
+                      <Area type="monotone" dataKey="student" name="Student" stroke="#16a34a" fill="url(#student-ink)" strokeWidth={2.5}
+                        isAnimationActive={!reduced} animationDuration={680} animationEasing="ease-out" />
+                      <Area type="monotone" dataKey="staff" name="Staff" stroke="#4f46e5" fill="url(#staff-ink)" strokeWidth={2.5}
+                        isAnimationActive={!reduced} animationDuration={680} animationEasing="ease-out" />
+                      <Area type="monotone" dataKey="visitor" name="Visitor" stroke="#d97706" fill="url(#visitor-ink)" strokeWidth={2.5}
+                        isAnimationActive={!reduced} animationDuration={680} animationEasing="ease-out" />
+                    </>
+                  ) : (
+                    <Area type="monotone" dataKey="value" name="Order value" stroke="#2462cc" fill="url(#sales-ink)" strokeWidth={3}
+                      isAnimationActive={!reduced} animationDuration={720} animationEasing="ease-out" />
+                  )}
                 </AreaChart>
               </ResponsiveContainer>
             </div> : <div className="overview-zero">No order activity in this period</div>}
           </>}
         </section>
-        <section className="admin-panel overview-ranking">
-          <div className="overview-line"><h2>Top items</h2><small>Units sold</small></div>
-          {top.map((item,i)=><div className="overview-product" key={item.name+i}>
-            <span>{item.imageUrl ? <img src={item.imageUrl} alt=""/> : <Utensils size={18}/>}</span>
-            <div><b>{item.name}</b><small>{item.category}</small></div><strong>{item.orderCount}</strong>
-          </div>)}
-          {!top.length && <p>No items sold in this period.</p>}
-          <Link to="/feedback">View feedback <ArrowUpRight size={15}/></Link>
+        <section className="admin-panel overview-segments" aria-label="Sales by customer type">
+          <div className="overview-line">
+            <h2>Sales by customer type</h2>
+            <Link to="/customers/orders">Manage <ArrowUpRight size={15}/></Link>
+          </div>
+          {breakdownTotal > 0 ? (
+            <>
+              <div className="overview-pie-wrap">
+                <ResponsiveContainer width="100%" height={188}>
+                  <PieChart>
+                    <Pie
+                      data={breakdown}
+                      dataKey="revenue"
+                      nameKey="label"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={48}
+                      outerRadius={76}
+                      paddingAngle={3}
+                      isAnimationActive={!reduced}
+                      animationDuration={520}
+                    >
+                      {breakdown.map((seg) => {
+                        const fill =
+                          seg.accountType === 'faculty'
+                            ? '#4f46e5'
+                            : seg.accountType === 'member'
+                              ? '#d97706'
+                              : '#16a34a';
+                        return <Cell key={seg.accountType} fill={fill} stroke="none" />;
+                      })}
+                    </Pie>
+                    <Tooltip formatter={(value) => [money(Number(value)), 'Spend']} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="overview-pie-legend">
+                {breakdown.map((seg) => {
+                  const share = breakdownTotal > 0 ? (seg.revenue / breakdownTotal) * 100 : 0;
+                  const dotColor =
+                    seg.accountType === 'faculty'
+                      ? '#4f46e5'
+                      : seg.accountType === 'member'
+                        ? '#d97706'
+                        : '#16a34a';
+                  return (
+                    <div key={seg.accountType} className="overview-pie-row">
+                      <span className="overview-pie-dot" style={{ backgroundColor: dotColor }} />
+                      <div className="overview-pie-meta">
+                        <b>{seg.label}</b>
+                        <small>{seg.orders} orders · {seg.customers} buyers</small>
+                      </div>
+                      <div className="overview-pie-val">
+                        <strong>{money(seg.revenue)}</strong>
+                        <small>{share.toFixed(0)}%</small>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <div className="overview-zero">No customer type sales in this period</div>
+          )}
         </section>
       </div>
+      {posLive && (
+        <section className="admin-panel" style={{ padding: '18px 20px', marginBottom: '16px' }}>
+          <div className="overview-line" style={{ marginBottom: '14px' }}>
+            <div>
+              <h2>Counter POS Live, Active Workers &amp; Day Settlement</h2>
+              <small>Synced POS orders, online stream, staff initial float &amp; management remittance</small>
+            </div>
+            <Link to="/orders">All Orders <ArrowUpRight size={15}/></Link>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
+            {/* Active Logged-in Worker */}
+            <div style={{ padding: '12px 14px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+                Logged-in POS Worker
+              </div>
+              <div style={{ fontSize: '15px', fontWeight: 800, color: '#152238', marginTop: '4px' }}>
+                {posLive.activeWorker?.name || 'Counter Operator'}
+              </div>
+              <div style={{ fontSize: '12px', color: '#164ca2', fontWeight: 600 }}>
+                {posLive.activeWorker?.role || 'Cashier'} · {posLive.activeWorker?.counter || 'Main Counter'}
+              </div>
+              <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
+                {posLive.workers?.filter((w: any) => w.onDuty).length || 1} workers on duty
+              </div>
+            </div>
+
+            {/* POS vs Online Stream */}
+            <div style={{ padding: '12px 14px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+                POS vs Online Streams
+              </div>
+              <div style={{ fontSize: '14px', fontWeight: 800, color: '#152238', marginTop: '4px' }}>
+                POS: {posLive.streams?.posOrdersCount || 0} orders ({money(posLive.streams?.posRevenue || 0)})
+              </div>
+              <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#164ca2', marginTop: '2px' }}>
+                Online: {posLive.streams?.onlineOrdersCount || 0} orders ({money(posLive.streams?.onlineRevenue || 0)})
+              </div>
+              <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                COD {money(posLive.streams?.posCashSales || 0)} · Credit {money(posLive.streams?.posCreditSales || 0)}
+              </div>
+            </div>
+
+            {/* Staff Initial Float & Take-Back */}
+            <div style={{ padding: '12px 14px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+                Staff Float &amp; Take-Back
+              </div>
+              <div style={{ fontSize: '14px', fontWeight: 800, color: '#152238', marginTop: '4px' }}>
+                Initial Float: {money(posLive.cashRegister?.openingCash || 0)}
+              </div>
+              <div style={{ fontSize: '12px', color: '#dc2626', fontWeight: 600, marginTop: '2px' }}>
+                Petty Cash-Out: -{money(posLive.cashRegister?.cashOut || 0)}
+              </div>
+              <div style={{ fontSize: '11px', color: '#047857', fontWeight: 700, marginTop: '2px' }}>
+                Staff Take-Back: {money(posLive.cashRegister?.staffTakeBack ?? (posLive.cashRegister?.openingCash || 0))}
+              </div>
+            </div>
+
+            {/* Management Remittance & Settlement */}
+            <div style={{ padding: '12px 14px', borderRadius: '12px', background: '#eef4ff', border: '1px solid #c7d9f7', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: 700, color: '#164ca2', textTransform: 'uppercase' }}>
+                  Payable to Management
+                </div>
+                <div style={{ fontSize: '18px', fontWeight: 800, color: '#152238', marginTop: '2px' }}>
+                  {money(posLive.cashRegister?.managementPayable ?? Math.max(0, (posLive.cashRegister?.cashSales || 0) - (posLive.cashRegister?.cashOut || 0)))}
+                </div>
+              </div>
+              {posLive.cashRegister?.settledAt ? (
+                <div style={{ fontSize: '11px', fontWeight: 700, color: '#047857', marginTop: '6px' }}>
+                  Settled by {posLive.cashRegister?.settledBy || 'Staff'}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={settlingDay}
+                  onClick={handleAdminSettleDay}
+                  style={{
+                    marginTop: '8px',
+                    padding: '6px 10px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: '#164ca2',
+                    color: '#fff',
+                    fontSize: '11.5px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {settlingDay ? 'Settling…' : 'Settle & Close Day'}
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+      <section className="admin-panel overview-ranking">
+        <div className="overview-line"><h2>Top items</h2><small>Units sold</small></div>
+        {top.map((item,i)=><div className="overview-product" key={item.name+i}>
+          <span>{item.imageUrl ? <img src={item.imageUrl} alt=""/> : <Utensils size={18}/>}</span>
+          <div><b>{item.name}</b><small>{item.category}</small></div><strong>{item.orderCount}</strong>
+        </div>)}
+        {!top.length && <p>No items sold in this period.</p>}
+        <Link to="/feedback">View feedback <ArrowUpRight size={15}/></Link>
+      </section>
       <section className="admin-panel overview-stalls">
         <div className="overview-line"><h2>Stall performance</h2><Link to="/stores/stalls">Stalls <ArrowUpRight size={15}/></Link></div>
         <div className="admin-table-scroll"><table>

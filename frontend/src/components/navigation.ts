@@ -1,4 +1,4 @@
-import { LayoutDashboard, Receipt, History, Users, Store, Layers, Package, 
+import { LayoutDashboard, Receipt, Users, Store, Layers, Package, 
   ChartColumn, MessagesSquare, Ticket, Monitor, UserCheck, Truck, ShoppingCart, 
   NotebookTabs, ClipboardList, Boxes, Wallet, ChartNoAxesCombined,
   ArrowDownToLine, Settings, ContactRound, CalendarRange, PackagePlus } from 'lucide-react';
@@ -6,7 +6,6 @@ import { LayoutDashboard, Receipt, History, Users, Store, Layers, Package,
 export const pages = [
   ['Overview', '/dashboard', 'Workspace', LayoutDashboard, 'dashboard'],
   ['Orders', '/sale/orders', 'Workspace', Receipt, 'sale'],
-  ['Archived bills', '/sale/archived-bills', 'Workspace', History, 'sale'],
   ['Customers', '/customers/orders', 'Workspace', Users, 'customers'],
   ['Reports', '/reports', 'Workspace', ChartColumn, 'reports'],
   ['Feedback', '/feedback', 'Workspace', MessagesSquare, 'feedback'],

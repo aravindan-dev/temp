@@ -281,27 +281,30 @@ main::-webkit-scrollbar {
   font-weight: 700 !important;
 }
 
+@keyframes circle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .loading-spinner::before {
   content: '' !important;
   display: block !important;
-  width: 44px !important;
-  height: 44px !important;
-  background-image: url('./assets/tillo_spinner.gif') !important;
-  background-size: contain !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
+  width: 36px !important;
+  height: 36px !important;
+  border: 3px solid var(--border, #e2e8f0) !important;
+  border-top-color: var(--primary, #164ca2) !important;
+  border-radius: 50% !important;
+  animation: circle-spin 0.75s linear infinite !important;
 }
 
 .loading-spinner-small {
   width: 18px !important;
   height: 18px !important;
-  border: none !important;
-  border-radius: 0 !important;
-  animation: none !important;
-  background-image: url('./assets/tillo_spinner.gif') !important;
-  background-size: contain !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
+  border: 2.5px solid rgba(148, 163, 184, 0.35) !important;
+  border-top-color: currentColor !important;
+  border-radius: 50% !important;
+  animation: circle-spin 0.75s linear infinite !important;
   display: inline-block !important;
 }
 

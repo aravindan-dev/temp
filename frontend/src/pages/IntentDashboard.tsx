@@ -29,20 +29,43 @@ interface IntentDashboardProps {
    title: string;
 }
 
-const StatCard = ({ icon: Icon, label, value, color }: any) => (
-   <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="bg-white p-5 rounded-2xl border border-[#e2e8f0] flex items-center gap-4 flex-1 shadow-sm hover:shadow-md transition-all"
-   >
-      <div className={`p-3 rounded-xl ${color} text-white`}>
-         <Icon size={20} />
-      </div>
-      <div>
-         <p className="text-[11px] font-bold text-[#94a3b8] uppercase tracking-wider">{label}</p>
-         <h3 className="text-xl font-black text-[#1e293b]">{value}</h3>
-      </div>
-   </motion.div>
+const StatCard = ({
+  icon: Icon,
+  label,
+  value,
+  sub,
+  iconBg,
+  iconColor,
+  primary = false,
+}: {
+  icon: typeof Clock;
+  label: string;
+  value: string | number;
+  sub: string;
+  iconBg: string;
+  iconColor: string;
+  primary?: boolean;
+}) => (
+  <div className={`admin-panel p-5 ${primary ? '!bg-[#123f84] !border-transparent text-white' : ''}`}>
+    <div className="flex items-center gap-2.5 text-sm font-semibold">
+      <span
+        className={`w-[34px] h-[34px] rounded-[11px] grid place-items-center shrink-0 ${
+          primary ? 'bg-white/15 text-white' : `${iconBg} ${iconColor}`
+        }`}
+      >
+        <Icon size={18} />
+      </span>
+      <span className={primary ? 'text-white' : 'text-[#152238]'}>{label}</span>
+    </div>
+    <strong
+      className={`block mt-3 mb-0.5 text-[clamp(24px,2.25vw,34px)] leading-[1.15] tracking-[-0.045em] font-bold tabular-nums ${
+        primary ? 'text-white' : 'text-[#152238]'
+      }`}
+    >
+      {value}
+    </strong>
+    <small className={`text-xs ${primary ? 'text-[#d6e8ff]' : 'text-[#586780]'}`}>{sub}</small>
+  </div>
 );
 
 interface IntentStats {
@@ -89,69 +112,107 @@ const IntentDashboard: React.FC<IntentDashboardProps> = ({ title }) => {
       { label: 'RECEIVED', value: stats?.unbilledCount || 0 }
    ];
    return (
-      <div className="p-6 space-y-6 bg-[#f8fafc] min-h-screen font-inter">
+      <div className="space-y-5">
          {/* Top Header & Filter */}
          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <h1 className="text-xl font-black text-[#003317] uppercase tracking-wider flex items-center gap-2">
-               <LayoutGrid size={20} />
+            <h1 className="text-[clamp(22px,2vw,28px)] font-bold text-[#152238] tracking-[-0.036em]">
                {title}
             </h1>
-            <button className="admin-action" onClick={fetchStats} disabled={loading}><RefreshCw size={16}/>Refresh</button>
+            <button className="admin-action" onClick={fetchStats} disabled={loading}>
+               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+               Refresh
+            </button>
          </div>
 
          {/* Stats Grid */}
          <div className="intent-stats grid grid-cols-2 lg:grid-cols-4 gap-4 relative">
-            {loading && <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 rounded-2xl flex items-center justify-center"><RefreshCw className="animate-spin text-[#003317]" size={24} /></div>}
-            <StatCard icon={Clock} label="Open" value={stats?.openCount || 0} color="bg-cyan-500" />
-            <StatCard icon={Boxes} label="Open Items" value={stats?.openItems || 0} color="bg-indigo-500" />
-            <StatCard icon={Wallet} label="Payable Amount" value={`₹${stats?.payableAmount?.toLocaleString() || 0}`} color="bg-amber-500" />
-            <StatCard icon={FileText} label="Unbilled" value={stats?.unbilledCount || 0} color="bg-rose-500" />
+            <StatCard
+               icon={Clock}
+               label="Open"
+               value={stats?.openCount || 0}
+               sub="Active requisitions"
+               iconBg="bg-[#eaf2ff]"
+               iconColor="text-[#2165ce]"
+               primary
+            />
+            <StatCard
+               icon={Boxes}
+               label="Open items"
+               value={stats?.openItems || 0}
+               sub="Pending line items"
+               iconBg="bg-[#def7ef]"
+               iconColor="text-[#087661]"
+            />
+            <StatCard
+               icon={Wallet}
+               label="Payable amount"
+               value={`₹${stats?.payableAmount?.toLocaleString('en-IN') || 0}`}
+               sub="Outstanding balance"
+               iconBg="bg-[#fff0db]"
+               iconColor="text-[#b15114]"
+            />
+            <StatCard
+               icon={FileText}
+               label="Unbilled"
+               value={stats?.unbilledCount || 0}
+               sub="Awaiting billing"
+               iconBg="bg-[#eef2ff]"
+               iconColor="text-[#4f46e5]"
+            />
          </div>
 
          {/* Main Content Area */}
-         <div className="grid grid-cols-12 gap-6">
+         <div className="grid grid-cols-12 gap-4">
             {/* Left Column: Chart & Breakdown */}
-            <div className="col-span-12 lg:col-span-8 space-y-6">
-               <div className="bg-white p-6 rounded-3xl border border-[#e2e8f0] shadow-sm relative overflow-hidden">
-                  <div className="flex items-center justify-between mb-8">
-                     <h3 className="text-sm font-black text-[#1e293b] flex items-center gap-2">
+            <div className="col-span-12 lg:col-span-8 space-y-4">
+               <div className="admin-panel p-5 relative overflow-hidden">
+                  <div className="flex items-center justify-between mb-4">
+                     <h3 className="text-[17px] font-bold text-[#152238] tracking-[-0.03em]">
                         Orders in the last 30 days
                      </h3>
-
                   </div>
-                  <div className="h-[300px]">
+                  <div className="h-[250px]">
                      <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={chartData}>
-                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                           <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }} dy={10} />
-                           <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }} />
-                           <Tooltip
-                              contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
-                              itemStyle={{ fontWeight: 'bold' }}
+                        <AreaChart data={chartData} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+                           <defs>
+                              <linearGradient id="intentSalesInk" x1="0" y1="0" x2="0" y2="1">
+                                 <stop offset="0%" stopColor="#347bee" stopOpacity={0.28} />
+                                 <stop offset="100%" stopColor="#347bee" stopOpacity={0.015} />
+                              </linearGradient>
+                           </defs>
+                           <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#dce3ee" />
+                           <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#596780', fontSize: 11 }} />
+                           <YAxis axisLine={false} tickLine={false} tick={{ fill: '#596780', fontSize: 11 }} width={36} />
+                           <Tooltip formatter={(v) => [Number(v), 'Orders']} />
+                           <Area
+                              isAnimationActive={!reduceMotion}
+                              animationDuration={560}
+                              type="monotone"
+                              dataKey="total"
+                              stroke="#2462cc"
+                              fill="url(#intentSalesInk)"
+                              strokeWidth={3}
                            />
-                           <Area isAnimationActive={!reduceMotion} animationDuration={510} type="monotone" dataKey="total" stroke="#003317" fill="#003317" fillOpacity={0.05} strokeWidth={2} />
                         </AreaChart>
                      </ResponsiveContainer>
                   </div>
                </div>
 
-               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="bg-white p-6 rounded-3xl border border-[#e2e8f0] shadow-sm">
-                     <h3 className="text-sm font-black text-[#1e293b] mb-12">Top Items</h3>
-                     <div className="flex flex-col items-center justify-center p-8 text-[#94a3b8]">
-                        <Package size={48} className="opacity-10 mb-4" />
-                        <p className="text-xs font-bold uppercase tracking-widest">No items found</p>
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="admin-panel p-5">
+                     <h3 className="text-[17px] font-bold text-[#152238] tracking-[-0.03em] mb-6">Top items</h3>
+                     <div className="flex flex-col items-center justify-center py-8 text-[#586780]">
+                        <Package size={36} className="opacity-25 mb-2" />
+                        <p className="text-xs font-semibold">No items found</p>
                      </div>
                   </div>
-                  <div className="bg-white p-6 rounded-3xl border border-[#e2e8f0] shadow-sm">
-                     <h3 className="text-sm font-black text-[#1e293b] mb-6">Status Breakdown</h3>
-                     <div className="space-y-4">
+                  <div className="admin-panel p-5">
+                     <h3 className="text-[17px] font-bold text-[#152238] tracking-[-0.03em] mb-4">Status breakdown</h3>
+                     <div className="space-y-2.5">
                         {statusBreakdown.map(s => (
-                           <div key={s.label} className="group border-b border-[#f1f5f9] last:border-0 pb-3 last:pb-0 flex items-center justify-between hover:bg-gray-50/50 rounded-lg p-1 transition-all">
-                              <span className="text-[11px] font-black text-[#64748b] tracking-wider">{s.label}</span>
-                              <div className="flex items-center gap-3">
-                                 <span className="text-xs font-black text-[#1e293b]">{s.value}</span>
-                              </div>
+                           <div key={s.label} className="border-b border-[#ebeff5] last:border-0 pb-2.5 last:pb-0 flex items-center justify-between">
+                              <span className="text-xs font-semibold text-[#586780]">{s.label}</span>
+                              <span className="text-sm font-bold text-[#152238] tabular-nums">{s.value}</span>
                            </div>
                         ))}
                      </div>
@@ -160,19 +221,18 @@ const IntentDashboard: React.FC<IntentDashboardProps> = ({ title }) => {
             </div>
 
             {/* Right Column: Recent & Links */}
-            <div className="col-span-12 lg:col-span-4 space-y-6">
-               <div className="bg-white p-6 rounded-3xl border border-[#e2e8f0] shadow-sm overflow-hidden relative">
-                  {loading && <div className="absolute inset-0 bg-white/30 backdrop-blur-[1px] z-10" />}
-                  <div className="flex items-center justify-between mb-6">
-                     <h3 className="text-sm font-black text-[#1e293b]">Recent Orders</h3>
-                     <button onClick={fetchStats} className={`text-[#38bdf8] p-1.5 hover:bg-sky-50 rounded-lg transition-all ${loading ? 'animate-spin' : ''}`}><RefreshCw size={16} /></button>
+            <div className="col-span-12 lg:col-span-4 space-y-4">
+               <div className="admin-panel p-5 overflow-hidden relative">
+                  <div className="flex items-center justify-between mb-4">
+                     <h3 className="text-[17px] font-bold text-[#152238] tracking-[-0.03em]">Recent orders</h3>
+                     <button onClick={fetchStats} className={`text-[#164ca2] p-1.5 hover:bg-[#eaf2ff] rounded-lg transition-all ${loading ? 'animate-spin' : ''}`}><RefreshCw size={15} /></button>
                   </div>
-                  <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide">
+                  <div className="flex gap-1.5 mb-4 overflow-x-auto pb-1">
                      {['All', 'Open', 'Billed', 'Received', 'Closed'].map((t) => (
                         <button
                            key={t}
                            onClick={() => setFilterTab(t)}
-                           className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all ${filterTab === t ? 'bg-[#003317] text-white shadow-md shadow-[#003317]/20' : 'bg-[#f8fafc] text-[#64748b] hover:bg-[#f1f5f9]'}`}
+                           className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${filterTab === t ? 'bg-[#164ca2] text-white' : 'bg-[#f5f7fb] text-[#586780] hover:bg-[#eaf1ff] hover:text-[#164ca2]'}`}
                         >
                            {t}
                         </button>

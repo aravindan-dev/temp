@@ -11,7 +11,6 @@ const Dashboard = lazy(() => import('./pages/Dashboard.tsx'));
 const BaseMenu = lazy(() => import('./pages/BaseMenu.tsx'));
 const Products = lazy(() => import('./pages/Products.tsx'));
 const Orders = lazy(() => import('./pages/Orders.tsx'));
-const ArchivedOrders = lazy(() => import('./pages/ArchivedOrders.tsx'));
 const Customers = lazy(() => import('./pages/Customers.tsx'));
 const Managers = lazy(() => import('./pages/Managers.tsx'));
 const Stalls = lazy(() => import('./pages/Stalls.tsx'));
@@ -88,7 +87,7 @@ function App() {
               
               {/* Sale */}
               <Route path="sale/orders" element={<Orders />} />
-              <Route path="sale/archived-bills" element={<ArchivedOrders />} />
+              <Route path="sale/archived-bills" element={<Navigate to="/sale/orders" replace />} />
               
               {/* Customers */}
               <Route path="customers/orders" element={<Customers />} />
